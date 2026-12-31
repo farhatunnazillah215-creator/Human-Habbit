@@ -1,0 +1,10 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{@apply bg-krem text-arang font-sans;background-image:radial-gradient(#65745818 1px,transparent 1px);background-size:14px 14px}
+h1,h2{@apply font-judul}
+:focus-visible{outline:3px solid #657458;outline-offset:2px}
+@layer components{
+.kartu{@apply relative bg-kertas border border-sage/40 rounded-md p-5;box-shadow:2px 3px 0 #3c403714}
+.selotip{@apply absolute -top-3 left-6 h-6 w-20 -rotate-3 bg-mentega/70}
+.tombol{@apply min-h-12 rounded-lg bg-zaitun px-5 font-bold text-kertas transition active:scale-95 disabled:opacity-50}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
