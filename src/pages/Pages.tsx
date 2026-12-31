@@ -3,6 +3,8 @@ import Habi from "../components/Habi";
 import { menu } from "../menu";
 import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
+import Agenda from "./Agenda";
+import AturSuara from "../components/AturSuara";
 
 const Pintasan = () => (
   <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -24,6 +26,7 @@ export function Beranda() {
         <span className="selotip" /><Habi />
         <p className="font-tulis text-2xl">Tidak semua hal harus selesai hari ini.</p>
       </div>
+      <Agenda />
       <Pintasan />
     </>
   );
@@ -46,6 +49,7 @@ export function Profil() {
         <p className="mb-4 break-all">{session?.user.email}</p>
         <button className="tombol" onClick={() => supabase?.auth.signOut({ scope: "local" })}>Keluar</button>
       </div>
+      <AturSuara />
       <Pintasan />
     </>
   );

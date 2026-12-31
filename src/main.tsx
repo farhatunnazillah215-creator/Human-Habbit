@@ -6,6 +6,7 @@ import Layout from "./components/Layout";
 import Login from "./pages/Login";
 import { Beranda, Profil, Segera } from "./pages/Pages";
 import { menu } from "./menu";
+import Agenda from "./pages/Agenda";
 import "./index.css";
 function App() {
   const { session, loading } = useAuth();
@@ -16,7 +17,8 @@ function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Beranda />} />
         <Route path="/profil" element={<Profil />} />
-        {menu.filter(m => m.path !== "/" && m.path !== "/profil").map(m => <Route key={m.path} path={m.path} element={<Segera judul={m.label} />} />)}
+        <Route path="/agenda" element={<><h1 className="text-3xl">Agenda Harian</h1><Agenda /></>} />
+        {menu.filter(m => m.path !== "/" && m.path !== "/profil" && m.path !== "/agenda").map(m => <Route key={m.path} path={m.path} element={<Segera judul={m.label} />} />)}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
