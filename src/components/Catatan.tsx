@@ -11,20 +11,34 @@ const isian = "min-h-12 w-full rounded-lg border border-sage bg-kertas px-3";
 
 export default function Catatan({ tabel, bidang, awal, item, cek, atas, saring }: Props) {
   const kunci = `hh-draf-${useAuth().session?.user.id}-${tabel}`;
-  const [draf] = useState(() => { try { return JSON.parse(localStorage.getItem(kunci) ?? "null"); } catch { return null; } });
-  const [form, setForm] = useState<Record<string, any>>(draf?.form ?? awal());
-  const [edit, setEdit] = useState<string | null>(draf?.edit ?? null);
+  // Draf tulisan baru dan draf ubahan disimpan terpisah supaya tidak saling menimpa.
+  const kunciUbah = kunci + "-ubah";
+  const baca = (k: string) => { try { return JSON.parse(localStorage.getItem(k) ?? "null"); } catch { return null; } };
+  const buang = (k: string) => { try { localStorage.removeItem(k); } catch { /* abaikan */ } };
+  const [form, setForm] = useState<Record<string, any>>(awal);
+  const [edit, setEdit] = useState<string | null>(null);
+  const [sibuk, setSibuk] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [pesan, setPesan] = useState("Memuat…");
   const [buka, setBuka] = useState(false);
 
-  function isi(f: Record<string, any>, id = edit) {
-    setForm(f); setEdit(id);
-    try { localStorage.setItem(kunci, JSON.stringify({ form: f, edit: id })); } catch { /* draf tidak tersimpan */ }
+  function isi(f: Record<string, any>) {
+    setForm(f);
+    try { localStorage.setItem(edit ? kunciUbah : kunci, JSON.stringify({ form: f, edit })); } catch { /* draf tidak tersimpan */ }
   }
   function bersihkan() {
+    buang(edit ? kunciUbah : kunci);
     setForm(awal()); setEdit(null);
-    try { localStorage.removeItem(kunci); } catch { /* abaikan */ }
+  }
+  function tulisBaru() {
+    const draf = baca(kunci);
+    setForm(draf && !draf.edit ? draf.form : awal()); setEdit(null); setPesan(""); setBuka(true);
+  }
+  function ubah(r: any) {
+    const draf = baca(kunciUbah);
+    const lanjut = draf?.edit === r.id;
+    setForm(lanjut ? draf.form : Object.fromEntries(bidang.map(b => [b.k, b.type === "time" ? r[b.k]?.slice(0, 5) ?? "" : r[b.k] ?? ""])));
+    setEdit(r.id); setPesan(lanjut ? "Melanjutkan ubahan yang belum disimpan." : ""); setBuka(true);
   }
   async function ambil(info = "") {
     const semua: any[] = [];
@@ -39,25 +53,28 @@ export default function Catatan({ tabel, bidang, awal, item, cek, atas, saring }
   useEffect(() => { void ambil(); }, []);
   async function simpan(e: FormEvent) {
     e.preventDefault();
+    if (sibuk) return;
     const salah = cek?.(form);
     if (salah) return setPesan(salah);
     const baris = Object.fromEntries(bidang.map(b => [b.k, form[b.k] === "" && (b.type === "date" || b.type === "time") ? null : form[b.k]]));
+    setSibuk(true);
     const q = supabase!.from(tabel);
     const { error } = edit ? await q.update(baris).eq("id", edit) : await q.insert(baris);
+    setSibuk(false);
     if (error) return setPesan("Gagal menyimpan. Isianmu disimpan sebagai draf di perangkat ini.");
     bersihkan(); setBuka(false); pop(); void ambil("Tersimpan.");
   }
   async function hapus(id: string) {
     if (!window.confirm("Hapus catatan ini?")) return;
     const { error } = await supabase!.from(tabel).delete().eq("id", id);
-    if (!error && edit === id) bersihkan();
+    if (!error && baca(kunciUbah)?.edit === id) buang(kunciUbah);
     void ambil(error ? "Gagal menghapus." : "Dihapus.");
   }
   const tampil = saring ? data.filter(saring) : data;
   return (
     <div className="space-y-3">
       {atas?.(data)}
-      <Lembar buka={buka} label="Tulis baru" onBuka={() => { setPesan(""); setBuka(true); }} onTutup={() => setBuka(false)}>
+      <Lembar buka={buka} label="Tulis baru" onBuka={tulisBaru} onTutup={() => setBuka(false)}>
       <form onSubmit={simpan} className="space-y-3">
         <h2 className="text-xl">{edit ? "Ubah catatan" : "Tulis baru"}</h2>
         {bidang.map(b => {
@@ -69,8 +86,8 @@ export default function Catatan({ tabel, bidang, awal, item, cek, atas, saring }
           );
         })}
         <p role="alert" className="text-sm font-bold">{pesan}</p>
-        <button className="tombol">Simpan</button>
-        <button type="button" className="ml-4 min-h-11 underline" onClick={bersihkan}>Kosongkan</button>
+        <button className="tombol" disabled={sibuk}>{sibuk ? "Menyimpan…" : "Simpan"}</button>
+        <button type="button" className="ml-4 min-h-11 underline" onClick={() => { bersihkan(); if (edit) setBuka(false); }}>{edit ? "Batal ubah" : "Kosongkan"}</button>
       </form>
       </Lembar>
       <p role="status" className="text-sm font-bold">{pesan}</p>
@@ -78,7 +95,7 @@ export default function Catatan({ tabel, bidang, awal, item, cek, atas, saring }
       {tampil.map(r => (
         <article key={r.id} className="kartu">
           {item(r)}
-          <button className="mr-4 min-h-11 underline" onClick={() => { isi(Object.fromEntries(bidang.map(b => [b.k, b.type === "time" ? r[b.k]?.slice(0, 5) ?? "" : r[b.k] ?? ""])), r.id); setPesan(""); setBuka(true); }}>Ubah</button>
+          <button className="mr-4 min-h-11 underline" onClick={() => ubah(r)}>Ubah</button>
           <button className="min-h-11 underline" onClick={() => hapus(r.id)}>Hapus</button>
         </article>
       ))}

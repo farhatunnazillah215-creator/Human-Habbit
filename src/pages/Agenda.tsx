@@ -2,12 +2,12 @@ import Lembar from "../components/Lembar";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { pop } from "../lib/sound";
+import { hariIni } from "../lib/waktu";
 import Habi from "../components/Habi";
 
 type Tugas = { id: string; title: string; description: string; date: string; start_time: string | null; end_time: string | null; deadline: string | null; priority: string; category: string; status: string };
 type Tampilan = "harian" | "mingguan" | "bulanan";
 const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-const hariIni = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 const keDate = (s: string) => new Date(s + "T00:00:00Z");
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const tambah = (s: string, n: number) => { const d = keDate(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };

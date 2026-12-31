@@ -2,9 +2,9 @@ import Lembar from "../components/Lembar";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { pop } from "../lib/sound";
+import { hariIni } from "../lib/waktu";
 
 const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-const hariIni = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 const tambah = (s: string, n: number) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const urut = (s: string) => (new Date(s + "T00:00:00Z").getUTCDay() + 6) % 7;
 const kosong = () => ({ name: "", description: "", category: "", icon: "🌱", color: "#657458", days: [0, 1, 2, 3, 4, 5, 6], start_date: hariIni(), target_date: "" });
@@ -33,6 +33,7 @@ export default function Kebiasaan() {
   const [arsip, setArsip] = useState(false);
   const [pesan, setPesan] = useState("Memuat…");
   const [buka, setBuka] = useState(false);
+  const [sibuk, setSibuk] = useState(false);
   const tutup = () => { setBuka(false); if (edit) { setEdit(null); setForm(kosong()); } };
 
   async function ambil(info = "") {
@@ -51,17 +52,20 @@ export default function Kebiasaan() {
 
   async function centang(id: string, date: string, sudah: boolean) {
     const q = supabase!.from("habit_logs");
-    const { error } = sudah ? await q.delete().eq("habit_id", id).eq("date", date) : await q.insert({ habit_id: id, date });
+    const { error } = sudah ? await q.delete().eq("habit_id", id).eq("date", date) : await q.upsert({ habit_id: id, date }, { onConflict: "habit_id,date", ignoreDuplicates: true });
     if (!error && !sudah) pop();
     void ambil(error ? "Gagal menyimpan centang." : "");
   }
   async function simpan(e: FormEvent) {
     e.preventDefault();
+    if (sibuk) return;
     if (!form.name.trim() || !form.days.length) return setPesan("Isi nama dan pilih minimal satu hari.");
     if (form.target_date && form.target_date < form.start_date) return setPesan("Target harus setelah tanggal mulai.");
     const isi = { ...form, target_date: form.target_date || null };
+    setSibuk(true);
     const q = supabase!.from("habits");
     const { error } = edit ? await q.update(isi).eq("id", edit) : await q.insert(isi);
+    setSibuk(false);
     if (error) return setPesan("Gagal menyimpan. Isianmu masih ada.");
     setBuka(false); setForm(kosong()); setEdit(null); void ambil("Kebiasaan tersimpan.");
   }
@@ -113,7 +117,7 @@ export default function Kebiasaan() {
           <div className="flex flex-wrap gap-3">{HARI.map((x, i) => <label key={x} className="flex min-h-11 items-center gap-1"><input type="checkbox" checked={form.days.includes(i)} onChange={() => setForm({ ...form, days: form.days.includes(i) ? form.days.filter(d => d !== i) : [...form.days, i] })} />{x}</label>)}</div>
         </fieldset>
         {bidang("start_date", "Mulai", "date")}{bidang("target_date", "Target (opsional)", "date")}
-        <button className="tombol">Simpan kebiasaan</button>
+        <button className="tombol" disabled={sibuk}>Simpan kebiasaan</button>
         {edit && <button type="button" className="ml-4 underline" onClick={tutup}>Batal</button>}
         <p className="text-sm font-bold">{pesan}</p>
       </form>

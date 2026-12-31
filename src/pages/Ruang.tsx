@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Habi from "../components/Habi";
 import Pemandangan from "../components/Pemandangan";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
-import { hariIni, jamKini, tambah, urut } from "../lib/waktu";
+import { hariIni, jamKini, tambah, tanggalLokal, urut } from "../lib/waktu";
 import { pop } from "../lib/sound";
 import { jadwal, hitung } from "./Kebiasaan";
 import { Pintasan } from "./Pages";
@@ -35,14 +35,19 @@ export default function Ruang() {
   const now = hariIni();
   const [bulan, setBulan] = useState(now.slice(0, 7));
   const [pilih, setPilih] = useState(now);
-  async function muat() {
+  const versi = useRef<Record<string, number>>({});
+  /** Tanpa argumen memuat semua tabel; sesudah menyimpan cukup tabel yang berubah. */
+  async function muat(tabel: string[] = TABEL) {
+    const minta = tabel.map(t => (versi.current[t] = (versi.current[t] ?? 0) + 1));
     try {
-      const isi = await Promise.all(TABEL.map(muatSemua));
-      setD(Object.fromEntries(TABEL.map((t, i) => [t, isi[i]]))); setGalat("");
+      const isi = await Promise.all(tabel.map(muatSemua));
+      // Jawaban lama yang datang terlambat diabaikan.
+      const baru = Object.fromEntries(tabel.flatMap((t, i) => versi.current[t] === minta[i] ? [[t, isi[i]]] : []));
+      setD(lama => ({ ...lama, ...baru })); setGalat("");
     } catch { setGalat("Gagal memuat ruangmu. Periksa koneksi, dan pastikan semua skrip SQL sudah dijalankan."); }
   }
   useEffect(() => { void muat(); }, []);
-  if (!d) return galat ? <div role="alert" className="kartu">{galat} <button className="tombol" onClick={muat}>Coba lagi</button></div>
+  if (!d) return galat ? <div role="alert" className="kartu">{galat} <button className="tombol" onClick={() => muat()}>Coba lagi</button></div>
     : <div className="kartu flex items-center gap-3"><Habi /><p>Membuka jurnalmu…</p></div>;
 
   const aktif = d.habits.filter(h => !h.archived);
@@ -65,7 +70,7 @@ export default function Ruang() {
   const ini = rekap(now.slice(0, 7)), lalu = rekap(geserBulan(now.slice(0, 7), -1));
   const banding = (a: number | null, b: number | null) => (a === null || b === null ? "" : a === b ? "sama dengan bulan lalu" : `${a > b ? "naik" : "turun"} ${Math.abs(a - b)} poin dari bulan lalu`);
   const bulanIni = (t: string) => t.startsWith(now.slice(0, 7));
-  const tercapai = d.goals.filter(g => g.status === "tercapai" && bulanIni(g.updated_at));
+  const tercapai = d.goals.filter(g => g.status === "tercapai" && bulanIni(tanggalLokal(new Date(g.updated_at))));
   const pencapaian = d.journal_entries.filter(j => bulanIni(j.date) && j.achievements).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   const halaman = d.quran_logs.filter(q => bulanIni(q.date)).reduce((n, q) => n + q.page_end - q.page_start + 1, 0);
 
@@ -73,13 +78,13 @@ export default function Ruang() {
     const { error } = await supabase!.from("tasks").update({ status }).eq("id", id);
     if (error) return setGalat("Gagal mengubah tugas.");
     if (status === "selesai") pop();
-    void muat();
+    void muat(["tasks"]);
   }
   async function siram(h: any) {
     const q = supabase!.from("habit_logs");
-    const { error } = sudah(h, now) ? await q.delete().eq("habit_id", h.id).eq("date", now) : await q.insert({ habit_id: h.id, date: now });
+    const { error } = sudah(h, now) ? await q.delete().eq("habit_id", h.id).eq("date", now) : await q.upsert({ habit_id: h.id, date: now }, { onConflict: "habit_id,date", ignoreDuplicates: true });
     if (error) return setGalat("Gagal menyimpan kebiasaan.");
-    pop(); void muat();
+    pop(); void muat(["habit_logs"]);
   }
   const kegiatan = (t: string) => [
     ...d.tasks.filter(x => x.date === t).map(x => ["■", "text-langit", `Tugas: ${x.title} (${x.status})${x.start_time ? ", " + x.start_time.slice(0, 5) : ""}`]),

@@ -2,11 +2,12 @@ import Lembar from "../components/Lembar";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { pop } from "../lib/sound";
+import { hariIni } from "../lib/waktu";
 
 const KATEGORI = ["Pengembangan diri", "Pendidikan", "Karier", "Keuangan", "Spiritual", "Kesehatan", "Lainnya"];
 const PERIODE = ["Harian", "Mingguan", "Bulanan", "Tahunan", "Jangka pendek", "Jangka panjang"];
 const STATUS = ["berjalan", "tercapai", "ditunda", "dibatalkan"];
-const kosong = () => ({ title: "", description: "", category: KATEGORI[0], period: PERIODE[0], start_date: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date()), target_date: "", progress: 0, status: "berjalan", notes: "", evaluation: "" });
+const kosong = () => ({ title: "", description: "", category: KATEGORI[0], period: PERIODE[0], start_date: hariIni(), target_date: "", progress: 0, status: "berjalan", notes: "", evaluation: "" });
 const isian = "min-h-12 w-full rounded-lg border border-sage bg-kertas px-3";
 
 export default function Tujuan() {
@@ -15,6 +16,7 @@ export default function Tujuan() {
   const [edit, setEdit] = useState<string | null>(null);
   const [pesan, setPesan] = useState("Memuat…");
   const [buka, setBuka] = useState(false);
+  const [sibuk, setSibuk] = useState(false);
   const tutup = () => { setBuka(false); if (edit) { setEdit(null); setForm(kosong()); } };
   async function ambil(info = "") {
     const { data, error } = await supabase!.from("goals").select("*").order("created_at", { ascending: false });
@@ -24,11 +26,14 @@ export default function Tujuan() {
   useEffect(() => { void ambil(); }, []);
   async function simpan(e: FormEvent) {
     e.preventDefault();
+    if (sibuk) return;
     if (!form.title.trim()) return setPesan("Judul belum diisi.");
     if (form.target_date && form.target_date < form.start_date) return setPesan("Tanggal target harus setelah tanggal mulai.");
     const isi = { ...form, target_date: form.target_date || null };
+    setSibuk(true);
     const q = supabase!.from("goals");
     const { error } = edit ? await q.update(isi).eq("id", edit) : await q.insert(isi);
+    setSibuk(false);
     if (error) return setPesan("Gagal menyimpan. Isianmu masih ada.");
     setBuka(false); setForm(kosong()); setEdit(null); pop(); void ambil("Tujuan tersimpan.");
   }
@@ -71,7 +76,7 @@ export default function Tujuan() {
         {pilih("category", "Kategori", KATEGORI)}{pilih("period", "Jenis", PERIODE)}{pilih("status", "Status", STATUS)}
         {bidang("start_date", "Mulai", "date")}{bidang("target_date", "Target", "date")}
         {bidang("notes", "Catatan")}{bidang("evaluation", "Evaluasi: apa yang berjalan, apa yang perlu diubah?")}
-        <button className="tombol">Simpan tujuan</button>
+        <button className="tombol" disabled={sibuk}>Simpan tujuan</button>
         {edit && <button type="button" className="ml-4 underline" onClick={tutup}>Batal</button>}
         <p className="text-sm font-bold">{pesan}</p>
       </form>
