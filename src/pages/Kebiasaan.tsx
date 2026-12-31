@@ -78,7 +78,7 @@ export default function Kebiasaan() {
   const tampil = data.filter(h => h.archived === arsip);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <h1 className="text-3xl">Kebiasaan</h1>
       <input type="date" aria-label="Pilih tanggal" className={isian} value={tgl} onChange={e => e.target.value && setTgl(e.target.value)} />
       <button className="min-h-11 underline" onClick={() => setArsip(!arsip)}>{arsip ? "Lihat yang aktif" : "Lihat arsip"}</button>
@@ -89,7 +89,7 @@ export default function Kebiasaan() {
         const s = hitung(h, selesai);
         const sel = (t: string) => (
           <button key={t} aria-label={`${h.name} ${t}`} aria-pressed={selesai.has(t)} disabled={arsip || t > hariIni() || (!jadwal(h, t) && !selesai.has(t))} onClick={() => centang(h.id, t, selesai.has(t))}
-            className="min-h-11 rounded-md border border-sage/50 text-sm disabled:opacity-30" style={selesai.has(t) ? { background: h.color, color: "#fff" } : undefined}>{Number(t.slice(8))}{selesai.has(t) && " ✓"}</button>
+            className="centang min-h-11 rounded-xl border border-sage/50 text-sm disabled:opacity-30" style={selesai.has(t) ? { background: h.color, color: "#fff" } : undefined}>{Number(t.slice(8))}{selesai.has(t) && " ✓"}</button>
         );
         return (
           <article key={h.id} className="kartu space-y-2" style={{ borderLeft: `6px solid ${h.color}` }}>

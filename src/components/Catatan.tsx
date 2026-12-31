@@ -55,7 +55,7 @@ export default function Catatan({ tabel, bidang, awal, item, cek, atas, saring }
   }
   const tampil = saring ? data.filter(saring) : data;
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {atas?.(data)}
       <Lembar buka={buka} label="Tulis baru" onBuka={() => { setPesan(""); setBuka(true); }} onTutup={() => setBuka(false)}>
       <form onSubmit={simpan} className="space-y-3">

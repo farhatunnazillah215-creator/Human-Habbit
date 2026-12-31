@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { jamKini } from "../lib/waktu";
-import Habi from "./Habi";
+import Habi, { type Ekspresi } from "./Habi";
 
 type Waktu = "pagi" | "siang" | "sore" | "malam";
 const WARNA: Record<Waktu, { langit: [string, string]; jauh: string; dekat: string; tanah: string; air: string; surya: string }> = {
@@ -13,7 +13,7 @@ const WARNA: Record<Waktu, { langit: [string, string]; jauh: string; dekat: stri
 };
 const otomatis = (): Waktu => { const j = Number(jamKini().slice(0, 2)); return j >= 4 && j < 11 ? "pagi" : j >= 11 && j < 15 ? "siang" : j >= 15 && j < 18 ? "sore" : "malam"; };
 
-export default function Pemandangan({ children, senang }: { children: (salam: string) => ReactNode; senang: boolean }) {
+export default function Pemandangan({ children, senang, ekspresi }: { children: (salam: string) => ReactNode; senang: boolean; ekspresi?: Ekspresi }) {
   const meta = useAuth().session?.user.user_metadata;
   const [latar, setLatar] = useState<string>(meta?.latar ?? "gunung");
   const [mode, setMode] = useState<string>(meta?.waktu ?? "otomatis");
@@ -33,10 +33,10 @@ export default function Pemandangan({ children, senang }: { children: (salam: st
   const gaya = "min-h-11 rounded-full border border-sage/50 bg-kertas px-3 text-sm capitalize";
 
   return (
-    <header className="lg:col-span-5">
+    <header className="lg:col-span-6">
       <div className={`relative overflow-hidden rounded-3xl ${malam ? "text-kertas" : "text-arang"}`} style={{ background: `linear-gradient(${w.langit[0]}, ${w.langit[1]})` }}>
-        <div className="relative z-10 p-6 md:p-10">{children(`Selamat ${waktu}`)}</div>
-        <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" className="block h-52 w-full md:h-72" aria-hidden>
+        <div className="relative z-10 p-4 md:p-6">{children(`Selamat ${waktu}`)}</div>
+        <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" className="block h-24 w-full md:h-32" aria-hidden>
           <circle cx="610" cy={waktu === "siang" ? 45 : 80} r="30" fill={w.surya} />
           {malam && <><circle cx="622" cy="72" r="27" fill={w.langit[0]} />{[60, 150, 260, 340, 450, 520, 700, 760].map((x, i) => <circle key={x} cx={x} cy={20 + ((i * 37) % 70)} r="2" fill="#FFF" />)}</>}
           {!malam && [[140, 60], [430, 40]].map(([x, y]) => <path key={x} d={`M${x} ${y}h70a14 14 0 0 0-18-18a22 22 0 0 0-38 2a14 14 0 0 0-14 16Z`} fill="#FFF" opacity=".8" />)}
@@ -57,7 +57,7 @@ export default function Pemandangan({ children, senang }: { children: (salam: st
             })}
           </>}
         </svg>
-        <div className="absolute bottom-2 right-4"><Habi size={88} senang={senang} /></div>
+        <div className="absolute bottom-2 right-4"><Habi size={88} senang={senang} ekspresi={ekspresi} /></div>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <label className="text-sm">Pemandangan <select className={gaya} value={latar} onChange={e => pilih({ latar: e.target.value })}><option value="gunung">gunung</option><option value="bunga">bunga</option></select></label>

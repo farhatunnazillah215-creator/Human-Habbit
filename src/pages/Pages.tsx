@@ -6,9 +6,9 @@ import { supabase } from "../lib/supabase";
 import AturSuara from "../components/AturSuara";
 
 export const Pintasan = () => (
-  <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+  <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
     {menu.filter(m => !m.utama).map(({ path, pendek, Icon }) => (
-      <Link key={path} to={path} className="kartu flex flex-col items-center gap-2 odd:-rotate-1 even:rotate-1"><Icon />{pendek}</Link>
+      <Link key={path} to={path} className="kartu flex flex-col items-center gap-2"><Icon />{pendek}</Link>
     ))}
   </div>
 );

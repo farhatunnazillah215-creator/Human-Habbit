@@ -96,7 +96,7 @@ export default function Agenda() {
   );
 
   return (
-    <div className="mt-6 space-y-5">
+    <div className="mt-6 space-y-3">
       <div className="kartu space-y-3">
         <div className="flex flex-wrap gap-2">
           {(["harian", "mingguan", "bulanan"] as const).map(m => <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)} className={`min-h-11 rounded-lg px-4 capitalize ${mode === m ? "bg-sage/50 font-bold" : ""}`}>{m}</button>)}

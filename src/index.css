@@ -1,10 +1,27 @@
 @tailwind base;@tailwind components;@tailwind utilities;
-body{@apply bg-krem text-arang font-sans;background-image:radial-gradient(#65745818 1px,transparent 1px);background-size:14px 14px}
+body{@apply bg-krem text-arang font-sans}
 h1,h2{@apply font-judul}
-:focus-visible{outline:3px solid #657458;outline-offset:2px}
+:focus-visible{outline:3px solid #5C7354;outline-offset:2px}
 @layer components{
-.kartu{@apply relative bg-kertas border border-sage/40 rounded-md p-5;box-shadow:2px 3px 0 #3c403714}
-.selotip{@apply absolute -top-3 left-6 h-6 w-20 -rotate-3 bg-mentega/70}
-.tombol{@apply min-h-12 rounded-lg bg-zaitun px-5 font-bold text-kertas transition active:scale-95 disabled:opacity-50}
+.kartu{@apply relative bg-kertas border border-bata/20 rounded-2xl p-4;box-shadow:0 4px 14px -10px #463f3555;animation:muncul .45s ease backwards}
+.selotip{display:none}
+.tombol{@apply min-h-11 rounded-full bg-zaitun px-5 font-bold text-kertas transition hover:brightness-110 active:scale-95 disabled:opacity-50}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{border-radius:.75rem}
+progress{appearance:none;height:.55rem;border:0;border-radius:99px;overflow:hidden;background:#a9bc9c33;display:block}
+progress::-webkit-progress-bar{background:#a9bc9c33}
+progress::-webkit-progress-value{background:#5C7354;border-radius:99px;transition:width .6s ease}
+progress::-moz-progress-bar{background:#5C7354;transition:width .6s ease}
+input[type=checkbox]{accent-color:#5C7354}
+input[type=checkbox]:checked,.centang[aria-pressed=true]{animation:pop .35s ease}
+.halaman{animation:pudar .35s ease}
+.habi-badan{animation:apung 4s ease-in-out infinite}
+.habi-daun{transform-origin:60px 56px;animation:goyang 5s ease-in-out infinite}
+.habi-mata{transform-box:fill-box;transform-origin:center;animation:kedip 4.5s infinite}
+@keyframes muncul{from{opacity:0;translate:0 8px}}
+@keyframes pudar{from{opacity:0}}
+@keyframes pop{50%{scale:1.25}}
+@keyframes apung{50%{translate:0 -4px}}
+@keyframes goyang{50%{rotate:4deg}}
+@keyframes kedip{0%,93%,100%{scale:1 1}96%{scale:1 .1}}
+@media (prefers-reduced-motion:reduce){*,::-webkit-progress-value{animation:none!important;transition:none!important}}

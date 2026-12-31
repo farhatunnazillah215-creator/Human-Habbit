@@ -49,7 +49,7 @@ export default function Tujuan() {
     <label className="block text-sm">{label}<select className={isian} value={form[k]} onChange={e => setForm({ ...form, [k]: e.target.value })}>{opsi.map(o => <option key={o}>{o}</option>)}</select></label>
   );
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <h1 className="text-3xl">Rencana & Tujuan</h1>
       <p role="status" className="text-sm font-bold">{pesan}</p>
       {!data.length && !pesan && <p className="kartu">Belum ada tujuan. Tulis satu di bawah.</p>}

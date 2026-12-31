@@ -12,7 +12,7 @@ export default function Login() {
   }
   return (
     <main className="grid min-h-screen place-items-center p-6">
-      <div className="kartu w-full max-w-sm -rotate-1 text-center">
+      <div className="kartu w-full max-w-sm text-center">
         <span className="selotip" />
         <div className="flex justify-center"><Habi size={132} senang /></div>
         <h1 className="text-4xl">Human Habbit</h1>

@@ -1,3 +1,3 @@
 export default {content:["./index.html","./src/**/*.{ts,tsx}"],theme:{extend:{
-colors:{krem:"#F7F3E9",kertas:"#FFFEF9",sage:"#A6B394",zaitun:"#657458",mawar:"#D7A6A0",mentega:"#E8C879",langit:"#8B9BAA",bata:"#C88D72",arang:"#3C4037"},
+colors:{krem:"#F8F3E7",kertas:"#FFFDF7",sage:"#A9BC9C",zaitun:"#5C7354",mawar:"#D99E96",mentega:"#F3D57E",langit:"#7D9AAE",bata:"#A98467",arang:"#463F35"},
 fontFamily:{judul:["Fraunces","Georgia","serif"],sans:['"Nunito Sans"',"system-ui","sans-serif"],tulis:["Caveat","cursive"]}}},plugins:[]};

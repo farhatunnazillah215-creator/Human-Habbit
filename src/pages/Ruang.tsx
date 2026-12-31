@@ -4,7 +4,7 @@ import Habi from "../components/Habi";
 import Pemandangan from "../components/Pemandangan";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
-import { hariIni, tambah, urut } from "../lib/waktu";
+import { hariIni, jamKini, tambah, urut } from "../lib/waktu";
 import { pop } from "../lib/sound";
 import { jadwal, hitung } from "./Kebiasaan";
 import { Pintasan } from "./Pages";
@@ -89,20 +89,39 @@ export default function Ruang() {
   ];
   const ingat = d.reminders.filter(r => r.pinned === "ya").sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0]?.text ?? "Tidak semua hal harus selesai hari ini.";
 
+  const semua = dihitung.length + habitHari.length;
+  const ekspresi = semua && beres + habitBeres === semua ? "semangat" : beres + habitBeres > 0 ? "senang" : Number(jamKini().slice(0, 2)) >= 21 || Number(jamKini().slice(0, 2)) < 4 ? "tidur" : "biasa";
+
   return (
-    <div className="grid gap-8 lg:grid-cols-5">
-      {galat && <p role="alert" className="kartu lg:col-span-5">{galat}</p>}
-      <Pemandangan senang={beres + habitBeres > 0}>{salam => (
+    <div className="grid gap-3 lg:grid-cols-6">
+      {galat && <p role="alert" className="kartu lg:col-span-6">{galat}</p>}
+      <Pemandangan senang={beres + habitBeres > 0}
+        ekspresi={ekspresi}>{salam => (
         <>
-          <p className="font-tulis text-2xl">{format(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-          <h1 className="text-4xl md:text-6xl">{salam}, {session?.user.user_metadata.full_name?.split(" ")[0] ?? "Teman"}</h1>
+          <p className="font-tulis text-xl">{format(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+          <h1 className="text-2xl md:text-4xl">{salam}, {session?.user.user_metadata.full_name?.split(" ")[0] ?? "Teman"}</h1>
           <p className="mt-2">{dihitung.length || habitHari.length ? `Hari ini: ${beres} dari ${dihitung.length} tugas dan ${habitBeres} dari ${habitHari.length} kebiasaan selesai.` : "Halaman hari ini masih kosong."}</p>
-          <p className="mt-4 inline-block max-w-xl rounded-2xl bg-kertas/80 px-4 py-2 font-tulis text-2xl text-arang">{ingat}</p>
+          <p className="mt-2 inline-block max-w-xl rounded-2xl bg-kertas/80 px-4 py-2 font-tulis text-2xl text-arang">{ingat}</p>
         </>
       )}</Pemandangan>
-
+      <section className="kartu lg:col-span-6">
+        <h2 className="mb-2 text-xl">Perkembangan bulan {format(now, { month: "long" })}</h2>
+        <div className="grid gap-3 sm:grid-cols-3"><div><p className="font-judul text-3xl">{ini.selesai}</p><p className="text-sm">tugas diselesaikan</p></div>
+        {([["Penyelesaian tugas", ini.tugas, lalu.tugas], ["Konsistensi kebiasaan", ini.habit, lalu.habit]] as const).map(([label, a, b]) => (
+          <div key={label} >
+            <p className="font-bold">{label}: {a === null ? "belum ada data" : `${a}%`}</p>
+            {a !== null && <progress className="w-full accent-zaitun" value={a} max={100} />}
+            <p className="text-sm">{banding(a, b)}</p>
+          </div>
+        ))}
+        </div>
+        <div className="mt-2 flex flex-wrap gap-x-4">{halaman > 0 && <p className="text-sm">{halaman} halaman Al-Qur’an.</p>}
+        {tercapai.map(g => <p key={g.id}>Tercapai: {g.title}</p>)}
+        {pencapaian.map(j => <p key={j.id} className="font-tulis text-lg">✿ {j.achievements}</p>)}
+      </div>
+      </section>
       <section className="kartu lg:col-span-3">
-        <h2 className="text-2xl">Fokus hari ini</h2>
+        <h2 className="text-xl">Fokus hari ini</h2>
         {dihitung.length > 0 && <progress aria-label="Progres tugas hari ini" className="w-full accent-zaitun" value={beres} max={dihitung.length} />}
         {!tugasHari.length && <p>Belum ada tugas. Nikmati jedanya, atau tulis satu rencana.</p>}
         <ul className="divide-y divide-dashed divide-sage">
@@ -119,49 +138,25 @@ export default function Ruang() {
         </ul>
         <Link className="underline" to="/agenda">Buka agenda lengkap</Link>
       </section>
-
-      <section className="kartu rotate-1 bg-langit/20 lg:col-span-2">
-        <span className="selotip" />
-        <h2 className="text-2xl">Bulan {format(now, { month: "long" })}</h2>
-        <p className="font-judul text-5xl">{ini.selesai}</p><p>tugas diselesaikan</p>
-        {([["Penyelesaian tugas", ini.tugas, lalu.tugas], ["Konsistensi kebiasaan", ini.habit, lalu.habit]] as const).map(([label, a, b]) => (
-          <div key={label} className="mt-3">
-            <p className="font-bold">{label}: {a === null ? "belum ada data" : `${a}%`}</p>
-            {a !== null && <progress className="w-full accent-zaitun" value={a} max={100} />}
-            <p className="text-sm">{banding(a, b)}</p>
-          </div>
-        ))}
-        {halaman > 0 && <p className="mt-3">📖 {halaman} halaman Al-Qur’an.</p>}
-        {tercapai.map(g => <p key={g.id}>🎯 Tercapai: {g.title}</p>)}
-        {pencapaian.map(j => <p key={j.id} className="font-tulis text-xl">✿ {j.achievements}</p>)}
-      </section>
-
-      <section className="lg:col-span-5">
-        <h2 className="text-2xl">Kebun kebiasaan</h2>
-        <div className="mt-2 flex h-28 items-end gap-2" role="img" aria-label="Konsistensi 7 hari terakhir">
-          {Array.from({ length: 7 }, (_, i) => tambah(now, i - 6)).map(t => {
-            const list = aktif.filter(h => jadwal(h, t)); const p = persen(list.filter(h => sudah(h, t)).length, list.length);
-            return <div key={t} className="flex flex-1 flex-col items-center justify-end text-xs"><span>{p === null ? "–" : p + "%"}</span><span className="w-full rounded-t-full bg-sage" style={{ height: `${(p ?? 0) * 0.7}px` }} />{format(t, { weekday: "short" })}</div>;
-          })}
-        </div>
+      <section className="kartu lg:col-span-3">
+        <h2 className="text-xl">Habit tracker</h2>
         {!aktif.length && <p className="kartu mt-3">Belum ada benih. Tanam kebiasaan pertamamu.</p>}
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-2 grid gap-2 grid-cols-2">
           {aktif.map(h => {
             const s = hitung(h, new Set(d.habit_logs.filter(l => l.habit_id === h.id).map(l => l.date)));
             return (
-              <article key={h.id} className="kartu text-center odd:-rotate-1">
-                <p className="text-5xl" aria-hidden>{tanaman(s.kini)}</p>
+              <article key={h.id} className="kartu text-center !p-3">
+                <p className="text-2xl" aria-hidden>{tanaman(s.kini)}</p>
                 <h3 className="font-bold">{h.icon} {h.name}</h3>
                 <p className="text-sm">Runtutan {s.kini}, terpanjang {s.terpanjang}. Selesai {s.persen}% sejak mulai.</p>
-                {jadwal(h, now) ? <button className="tombol mt-2" aria-pressed={sudah(h, now)} onClick={() => siram(h)}>{sudah(h, now) ? "✓ Sudah hari ini" : "Tandai selesai"}</button> : <p className="mt-2 text-sm">Hari ini istirahat.</p>}
+                {jadwal(h, now) ? <button className="tombol centang mt-2 text-sm" aria-pressed={sudah(h, now)} onClick={() => siram(h)}>{sudah(h, now) ? "✓ Sudah hari ini" : "Tandai selesai"}</button> : <p className="mt-2 text-sm">Hari ini istirahat.</p>}
               </article>
             );
           })}
         </div>
         <Link className="mt-3 inline-block underline" to="/kebiasaan">Buka Habit Tracker dan riwayatnya</Link>
       </section>
-
-      <section className="kartu lg:col-span-3">
+      <section className="kartu lg:col-span-4">
         <span className="selotip" />
         <div className="flex items-center justify-between">
           <button className="min-h-11 px-3 text-2xl" aria-label="Bulan sebelumnya" onClick={() => setBulan(geserBulan(bulan, -1))}>‹</button>
@@ -172,21 +167,34 @@ export default function Ruang() {
           {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map(h => <span key={h} className="text-xs">{h}</span>)}
           {Array.from({ length: urut(bulan + "-01") }, (_, i) => <span key={i} />)}
           {hariBulan(bulan).map(t => (
-            <button key={t} aria-label={format(t, { day: "numeric", month: "long" })} aria-pressed={t === pilih} onClick={() => setPilih(t)} className={`min-h-12 rounded-md ${t === pilih ? "bg-mentega/70 font-bold" : t === now ? "bg-sage/30" : ""}`}>
+            <button key={t} aria-label={format(t, { day: "numeric", month: "long" })} aria-pressed={t === pilih} onClick={() => setPilih(t)} className={`min-h-11 rounded-xl ${t === pilih ? "bg-mentega/70 font-bold" : t === now ? "bg-sage/30" : ""}`}>
               {Number(t.slice(8))}<span className="block text-[10px] leading-none">{[...new Map(kegiatan(t).map(k => [k[1], k])).values()].map(k => <span key={k[1]} className={k[1]}>{k[0] === "○" ? "●" : k[0]}</span>)}</span>
             </button>
           ))}
         </div>
         <p className="mt-2 text-sm"><span className="text-langit">■</span> tugas <span className="text-zaitun">●</span> kebiasaan <span className="text-mawar">♥</span> jurnal <span className="text-bata">★</span> Al-Qur’an</p>
       </section>
-
-      <aside className="kartu -rotate-1 bg-mawar/20 lg:col-span-2">
+      <aside className="kartu bg-mawar/15 lg:col-span-2">
         <h2 className="text-xl">{format(pilih, { weekday: "long", day: "numeric", month: "long" })}</h2>
         {!kegiatan(pilih).length && <p>Belum ada catatan di tanggal ini.</p>}
         {kegiatan(pilih).map((k, i) => <p key={i}><span className={k[1]}>{k[0]}</span> {k[2]}</p>)}
       </aside>
-
-      <div className="lg:col-span-5"><Refleksi /><Pintasan /></div>
+      <section className="kartu lg:col-span-3">
+        <h2 className="text-xl">Progres 7 hari</h2>
+        <div className="mt-2 flex h-24 items-end gap-2" role="img" aria-label="Konsistensi 7 hari terakhir">
+          {Array.from({ length: 7 }, (_, i) => tambah(now, i - 6)).map(t => {
+            const list = aktif.filter(h => jadwal(h, t)); const p = persen(list.filter(h => sudah(h, t)).length, list.length);
+            return <div key={t} className="flex flex-1 flex-col items-center justify-end text-xs"><span>{p === null ? "–" : p + "%"}</span><span className="w-full rounded-t-full bg-sage transition-all duration-700" style={{ height: `${(p ?? 0) * 0.5}px` }} />{format(t, { weekday: "short" })}</div>;
+          })}
+        </div>
+        </section>
+      <section className="kartu lg:col-span-3">
+        <h2 className="text-xl">Jurnal singkat</h2>
+        {!d.journal_entries.length && <p className="text-sm">Belum ada cerita. Tulis satu kalimat tentang hari ini.</p>}
+        <ul className="divide-y divide-dashed divide-sage">{[...d.journal_entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map(j => <li key={j.id} className="py-2"><p className="font-bold">{j.title}</p><p className="truncate text-sm">{format(j.date, { day: "numeric", month: "short" })}. {j.content}</p></li>)}</ul>
+        <Link className="underline" to="/jurnal">Buka jurnal</Link>
+      </section>
+      <div className="lg:col-span-6"><Refleksi /><Pintasan /></div>
     </div>
   );
 }
