@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Habi from "../components/Habi";
+import Pemandangan from "../components/Pemandangan";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
-import { hariIni, jamKini, tambah, urut } from "../lib/waktu";
+import { hariIni, tambah, urut } from "../lib/waktu";
 import { pop } from "../lib/sound";
 import { jadwal, hitung } from "./Kebiasaan";
 import { Pintasan } from "./Pages";
@@ -86,23 +87,19 @@ export default function Ruang() {
     ...d.journal_entries.filter(x => x.date === t).map(x => ["♥", "text-mawar", `Jurnal: ${x.title}`]),
     ...d.quran_logs.filter(x => x.date === t).map(x => ["★", "text-bata", `Al-Qur’an: ${x.surah}`]),
   ];
-  const jam = Number(jamKini().slice(0, 2));
-  const salam = jam < 11 ? "Selamat pagi" : jam < 15 ? "Selamat siang" : jam < 18 ? "Selamat sore" : "Selamat malam";
   const ingat = d.reminders.filter(r => r.pinned === "ya").sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0]?.text ?? "Tidak semua hal harus selesai hari ini.";
 
   return (
     <div className="grid gap-8 lg:grid-cols-5">
       {galat && <p role="alert" className="kartu lg:col-span-5">{galat}</p>}
-      <header className="kartu flex flex-col-reverse items-center gap-4 bg-sage/30 sm:flex-row sm:justify-between lg:col-span-5">
-        <span className="selotip" />
-        <div>
-          <p className="font-tulis text-2xl text-zaitun">{format(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-          <h1 className="text-3xl md:text-5xl">{salam}, {session?.user.user_metadata.full_name?.split(" ")[0] ?? "Teman"}</h1>
+      <Pemandangan senang={beres + habitBeres > 0}>{salam => (
+        <>
+          <p className="font-tulis text-2xl">{format(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+          <h1 className="text-4xl md:text-6xl">{salam}, {session?.user.user_metadata.full_name?.split(" ")[0] ?? "Teman"}</h1>
           <p className="mt-2">{dihitung.length || habitHari.length ? `Hari ini: ${beres} dari ${dihitung.length} tugas dan ${habitBeres} dari ${habitHari.length} kebiasaan selesai.` : "Halaman hari ini masih kosong."}</p>
-          <p className="mt-4 inline-block -rotate-1 bg-mentega/60 px-4 py-2 font-tulis text-2xl">{ingat}</p>
-        </div>
-        <Habi size={150} senang={beres + habitBeres > 0} />
-      </header>
+          <p className="mt-4 inline-block max-w-xl rounded-2xl bg-kertas/80 px-4 py-2 font-tulis text-2xl text-arang">{ingat}</p>
+        </>
+      )}</Pemandangan>
 
       <section className="kartu lg:col-span-3">
         <h2 className="text-2xl">Fokus hari ini</h2>
