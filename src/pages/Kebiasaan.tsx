@@ -8,9 +8,9 @@ const tambah = (s: string, n: number) => { const d = new Date(s + "T00:00:00Z");
 const urut = (s: string) => (new Date(s + "T00:00:00Z").getUTCDay() + 6) % 7;
 const kosong = () => ({ name: "", description: "", category: "", icon: "🌱", color: "#657458", days: [0, 1, 2, 3, 4, 5, 6], start_date: hariIni(), target_date: "" });
 const isian = "min-h-12 w-full rounded-lg border border-sage bg-kertas px-3";
-const jadwal = (h: any, t: string) => h.days.includes(urut(t)) && t >= h.start_date && (!h.target_date || t <= h.target_date);
+export const jadwal = (h: any, t: string) => h.days.includes(urut(t)) && t >= h.start_date && (!h.target_date || t <= h.target_date);
 
-function hitung(h: any, selesai: Set<string>) {
+export function hitung(h: any, selesai: Set<string>) {
   let total = 0, beres = 0, kini = 0, terpanjang = 0;
   const now = hariIni();
   for (let t: string = h.start_date; t <= now; t = tambah(t, 1)) {

@@ -15,7 +15,7 @@ export default function Login() {
       <div className="kartu w-full max-w-sm -rotate-1 text-center">
         <span className="selotip" />
         <div className="flex justify-center"><Habi size={132} senang /></div>
-        <h1 className="text-4xl">Human Habbit?</h1>
+        <h1 className="text-4xl">Human Habbit</h1>
         <p className="mt-2">Ruang kecil untuk mengelola dirimu.</p>
         <p className="mb-6 font-tulis text-2xl text-zaitun">tumbuh sesuai ritmemu</p>
         <button className="tombol w-full" onClick={masuk} disabled={!supabase || proses}>{proses ? "Menghubungkan…" : "Masuk dengan Google"}</button>

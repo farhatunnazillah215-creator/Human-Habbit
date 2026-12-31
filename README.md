@@ -1,4 +1,4 @@
-# Human Habbit? (Tahap 1)
+# Human Habbit (Tahap 1)
 
 ## Menjalankan
 1. Pasang Node.js 20 atau lebih baru.
@@ -25,7 +25,7 @@
        git init -b main
        git add .
        git status
-       git commit -m "Tahap 1: fondasi Human Habbit?"
+       git commit -m "Tahap 1: fondasi Human Habbit"
        git remote add origin https://github.com/USERNAME/human-habbit.git
        git push -u origin main
 
@@ -33,3 +33,6 @@
 1. vercel.com > Add New > Project > impor repositori ini (preset Vite).
 2. Isi Environment Variables `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`, lalu Deploy.
 3. Tambahkan domain Vercel ke Site URL dan Redirect URLs di Supabase.
+
+## Tahap Ruang Diri
+Jalankan `supabase/005_refleksi.sql` setelah skrip 001 sampai 004.

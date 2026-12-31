@@ -1,6 +1,6 @@
 import { Home, CalendarDays, Sprout, BookHeart, User, Target, BookOpen, Bell, Compass } from "lucide-react";
 export const menu = [
-  { path: "/", label: "Ruangku", pendek: "Ruangku", Icon: Home, utama: true },
+  { path: "/", label: "Ruang Diri", pendek: "Ruang Diri", Icon: Home, utama: true },
   { path: "/agenda", label: "Agenda Harian", pendek: "Agenda", Icon: CalendarDays, utama: true },
   { path: "/kebiasaan", label: "Kebiasaan", pendek: "Kebiasaan", Icon: Sprout, utama: true },
   { path: "/jurnal", label: "Jurnalku", pendek: "Jurnal", Icon: BookHeart, utama: true },

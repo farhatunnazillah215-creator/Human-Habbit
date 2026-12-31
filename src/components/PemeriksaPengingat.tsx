@@ -15,7 +15,7 @@ export default function PemeriksaPengingat() {
         if (!hariCocok || r.time.slice(0, 5) > jam || localStorage.getItem(kunci)) continue;
         localStorage.setItem(kunci, "1");
         setMuncul(m => [...m, r.text]); pop();
-        try { if (window.Notification?.permission === "granted") new Notification("Human Habbit?", { body: r.text }); } catch { /* tetap tampil di aplikasi */ }
+        try { if (window.Notification?.permission === "granted") new Notification("Human Habbit", { body: r.text }); } catch { /* tetap tampil di aplikasi */ }
       }
     }
     void cek();

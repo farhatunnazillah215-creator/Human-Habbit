@@ -4,7 +4,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./lib/auth";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
-import { Beranda, Profil, Segera } from "./pages/Pages";
+import Ruang from "./pages/Ruang";
+import { Profil, Segera } from "./pages/Pages";
 import { menu } from "./menu";
 import Agenda from "./pages/Agenda";
 import Tujuan from "./pages/Tujuan";
@@ -20,7 +21,7 @@ function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Beranda />} />
+        <Route path="/" element={<Ruang />} />
         <Route path="/profil" element={<Profil />} />
         <Route path="/quran" element={<Quran />} />
         <Route path="/jurnal" element={<Jurnal />} />
