@@ -1,3 +1,4 @@
+import Lembar from "../components/Lembar";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { pop } from "../lib/sound";
@@ -31,6 +32,8 @@ export default function Kebiasaan() {
   const [edit, setEdit] = useState<string | null>(null);
   const [arsip, setArsip] = useState(false);
   const [pesan, setPesan] = useState("Memuat…");
+  const [buka, setBuka] = useState(false);
+  const tutup = () => { setBuka(false); if (edit) { setEdit(null); setForm(kosong()); } };
 
   async function ambil(info = "") {
     const h = await supabase!.from("habits").select("*").order("created_at");
@@ -60,7 +63,7 @@ export default function Kebiasaan() {
     const q = supabase!.from("habits");
     const { error } = edit ? await q.update(isi).eq("id", edit) : await q.insert(isi);
     if (error) return setPesan("Gagal menyimpan. Isianmu masih ada.");
-    setForm(kosong()); setEdit(null); void ambil("Kebiasaan tersimpan.");
+    setBuka(false); setForm(kosong()); setEdit(null); void ambil("Kebiasaan tersimpan.");
   }
   async function arsipkan(h: any) {
     const { error } = await supabase!.from("habits").update({ archived: !h.archived }).eq("id", h.id);
@@ -97,12 +100,13 @@ export default function Kebiasaan() {
             <details><summary className="min-h-11 cursor-pointer">Kalender bulan {tgl.slice(0, 7)}</summary>
               <div className="grid grid-cols-7 gap-1">{Array.from({ length: urut(awalBulan) }, (_, i) => <span key={i} />)}{bulan.map(sel)}</div>
             </details>
-            <button className="mr-4 min-h-11 underline" onClick={() => { setEdit(h.id); setForm({ name: h.name, description: h.description, category: h.category, icon: h.icon, color: h.color, days: h.days, start_date: h.start_date, target_date: h.target_date ?? "" }); }}>Ubah</button>
+            <button className="mr-4 min-h-11 underline" onClick={() => { setEdit(h.id); setPesan(""); setBuka(true); setForm({ name: h.name, description: h.description, category: h.category, icon: h.icon, color: h.color, days: h.days, start_date: h.start_date, target_date: h.target_date ?? "" }); }}>Ubah</button>
             <button className="min-h-11 underline" onClick={() => arsipkan(h)}>{h.archived ? "Aktifkan lagi" : "Arsipkan"}</button>
           </article>
         );
       })}
-      <form onSubmit={simpan} className="kartu space-y-3">
+      <Lembar buka={buka} label="Tambah kebiasaan" onBuka={() => { setPesan(""); setBuka(true); }} onTutup={tutup}>
+      <form onSubmit={simpan} className="space-y-3">
         <h2 className="text-xl">{edit ? "Ubah kebiasaan" : "Tambah kebiasaan"}</h2>
         {bidang("name", "Nama")}{bidang("description", "Deskripsi")}{bidang("category", "Kategori")}{bidang("icon", "Ikon (emoji)")}{bidang("color", "Warna", "color")}
         <fieldset><legend className="text-sm">Hari yang dipantau</legend>
@@ -110,9 +114,10 @@ export default function Kebiasaan() {
         </fieldset>
         {bidang("start_date", "Mulai", "date")}{bidang("target_date", "Target (opsional)", "date")}
         <button className="tombol">Simpan kebiasaan</button>
-        {edit && <button type="button" className="ml-4 underline" onClick={() => { setEdit(null); setForm(kosong()); }}>Batal</button>}
+        {edit && <button type="button" className="ml-4 underline" onClick={tutup}>Batal</button>}
         <p className="text-sm font-bold">{pesan}</p>
       </form>
+      </Lembar>
     </div>
   );
 }

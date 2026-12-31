@@ -8,7 +8,7 @@
 
 ## Supabase
 1. Buat proyek di supabase.com.
-2. SQL Editor: jalankan `supabase/001_profiles.sql` (sebelum login pertama).
+2. SQL Editor: jalankan `supabase/001_profiles.sql` (sebelum login pertama), lalu `002` sampai `005` sesuai urutan nomor.
 3. Salin Project URL ke `VITE_SUPABASE_URL` dan anon/publishable key ke `VITE_SUPABASE_ANON_KEY`. Jangan pakai service_role atau secret key.
 
 ## Google OAuth

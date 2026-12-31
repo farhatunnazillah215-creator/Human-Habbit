@@ -1,3 +1,4 @@
+import Lembar from "./Lembar";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
@@ -15,6 +16,7 @@ export default function Catatan({ tabel, bidang, awal, item, cek, atas, saring }
   const [edit, setEdit] = useState<string | null>(draf?.edit ?? null);
   const [data, setData] = useState<any[]>([]);
   const [pesan, setPesan] = useState("Memuat…");
+  const [buka, setBuka] = useState(false);
 
   function isi(f: Record<string, any>, id = edit) {
     setForm(f); setEdit(id);
@@ -43,7 +45,7 @@ export default function Catatan({ tabel, bidang, awal, item, cek, atas, saring }
     const q = supabase!.from(tabel);
     const { error } = edit ? await q.update(baris).eq("id", edit) : await q.insert(baris);
     if (error) return setPesan("Gagal menyimpan. Isianmu disimpan sebagai draf di perangkat ini.");
-    bersihkan(); pop(); void ambil("Tersimpan.");
+    bersihkan(); setBuka(false); pop(); void ambil("Tersimpan.");
   }
   async function hapus(id: string) {
     if (!window.confirm("Hapus catatan ini?")) return;
@@ -55,7 +57,8 @@ export default function Catatan({ tabel, bidang, awal, item, cek, atas, saring }
   return (
     <div className="space-y-5">
       {atas?.(data)}
-      <form onSubmit={simpan} className="kartu space-y-3">
+      <Lembar buka={buka} label="Tulis baru" onBuka={() => { setPesan(""); setBuka(true); }} onTutup={() => setBuka(false)}>
+      <form onSubmit={simpan} className="space-y-3">
         <h2 className="text-xl">{edit ? "Ubah catatan" : "Tulis baru"}</h2>
         {bidang.map(b => {
           const p = { className: isian, required: b.wajib, value: form[b.k] ?? "", onChange: (e: { target: { value: string } }) => isi({ ...form, [b.k]: b.type === "number" && e.target.value !== "" ? Number(e.target.value) : e.target.value }) };
@@ -65,15 +68,17 @@ export default function Catatan({ tabel, bidang, awal, item, cek, atas, saring }
             </label>
           );
         })}
+        <p role="alert" className="text-sm font-bold">{pesan}</p>
         <button className="tombol">Simpan</button>
         <button type="button" className="ml-4 min-h-11 underline" onClick={bersihkan}>Kosongkan</button>
       </form>
+      </Lembar>
       <p role="status" className="text-sm font-bold">{pesan}</p>
       {!tampil.length && !pesan && <p className="kartu">Belum ada catatan untuk ditampilkan.</p>}
       {tampil.map(r => (
         <article key={r.id} className="kartu">
           {item(r)}
-          <button className="mr-4 min-h-11 underline" onClick={() => { isi(Object.fromEntries(bidang.map(b => [b.k, b.type === "time" ? r[b.k]?.slice(0, 5) ?? "" : r[b.k] ?? ""])), r.id); window.scrollTo(0, 0); }}>Ubah</button>
+          <button className="mr-4 min-h-11 underline" onClick={() => { isi(Object.fromEntries(bidang.map(b => [b.k, b.type === "time" ? r[b.k]?.slice(0, 5) ?? "" : r[b.k] ?? ""])), r.id); setPesan(""); setBuka(true); }}>Ubah</button>
           <button className="min-h-11 underline" onClick={() => hapus(r.id)}>Hapus</button>
         </article>
       ))}

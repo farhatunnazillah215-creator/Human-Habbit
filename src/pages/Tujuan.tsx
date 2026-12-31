@@ -1,3 +1,4 @@
+import Lembar from "../components/Lembar";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { pop } from "../lib/sound";
@@ -13,6 +14,8 @@ export default function Tujuan() {
   const [form, setForm] = useState(kosong);
   const [edit, setEdit] = useState<string | null>(null);
   const [pesan, setPesan] = useState("Memuat…");
+  const [buka, setBuka] = useState(false);
+  const tutup = () => { setBuka(false); if (edit) { setEdit(null); setForm(kosong()); } };
   async function ambil(info = "") {
     const { data, error } = await supabase!.from("goals").select("*").order("created_at", { ascending: false });
     if (error) return setPesan("Gagal memuat tujuan.");
@@ -27,7 +30,7 @@ export default function Tujuan() {
     const q = supabase!.from("goals");
     const { error } = edit ? await q.update(isi).eq("id", edit) : await q.insert(isi);
     if (error) return setPesan("Gagal menyimpan. Isianmu masih ada.");
-    setForm(kosong()); setEdit(null); pop(); void ambil("Tujuan tersimpan.");
+    setBuka(false); setForm(kosong()); setEdit(null); pop(); void ambil("Tujuan tersimpan.");
   }
   async function progres(id: string, progress: number) {
     const { error } = await supabase!.from("goals").update({ progress }).eq("id", id);
@@ -57,20 +60,22 @@ export default function Tujuan() {
           {[g.description, g.notes && `Catatan: ${g.notes}`, g.evaluation && `Evaluasi: ${g.evaluation}`].filter(Boolean).map(t => <p key={t} className="whitespace-pre-wrap text-sm">{t}</p>)}
           <label className="block">Progres {g.progress}%<progress className="block w-full accent-zaitun" max={100} value={g.progress} />
             <input key={g.progress} type="range" className="w-full accent-zaitun" step={5} defaultValue={g.progress} onPointerUp={e => progres(g.id, Number(e.currentTarget.value))} onKeyUp={e => e.key !== "Tab" && progres(g.id, Number(e.currentTarget.value))} /></label>
-          <button className="mr-4 min-h-11 underline" onClick={() => { setEdit(g.id); setForm({ title: g.title, description: g.description, category: g.category, period: g.period, start_date: g.start_date, target_date: g.target_date ?? "", progress: g.progress, status: g.status, notes: g.notes, evaluation: g.evaluation }); }}>Ubah</button>
+          <button className="mr-4 min-h-11 underline" onClick={() => { setEdit(g.id); setPesan(""); setBuka(true); setForm({ title: g.title, description: g.description, category: g.category, period: g.period, start_date: g.start_date, target_date: g.target_date ?? "", progress: g.progress, status: g.status, notes: g.notes, evaluation: g.evaluation }); }}>Ubah</button>
           <button className="min-h-11 underline" onClick={() => hapus(g)}>Hapus</button>
         </article>
       ))}
-      <form onSubmit={simpan} className="kartu space-y-3">
+      <Lembar buka={buka} label="Tambah tujuan" onBuka={() => { setPesan(""); setBuka(true); }} onTutup={tutup}>
+      <form onSubmit={simpan} className="space-y-3">
         <h2 className="text-xl">{edit ? "Ubah tujuan" : "Tambah tujuan"}</h2>
         {bidang("title", "Judul")}{bidang("description", "Deskripsi")}
         {pilih("category", "Kategori", KATEGORI)}{pilih("period", "Jenis", PERIODE)}{pilih("status", "Status", STATUS)}
         {bidang("start_date", "Mulai", "date")}{bidang("target_date", "Target", "date")}
         {bidang("notes", "Catatan")}{bidang("evaluation", "Evaluasi: apa yang berjalan, apa yang perlu diubah?")}
         <button className="tombol">Simpan tujuan</button>
-        {edit && <button type="button" className="ml-4 underline" onClick={() => { setEdit(null); setForm(kosong()); }}>Batal</button>}
+        {edit && <button type="button" className="ml-4 underline" onClick={tutup}>Batal</button>}
         <p className="text-sm font-bold">{pesan}</p>
       </form>
+      </Lembar>
     </div>
   );
 }

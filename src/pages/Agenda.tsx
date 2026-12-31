@@ -1,3 +1,4 @@
+import Lembar from "../components/Lembar";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { pop } from "../lib/sound";
@@ -38,6 +39,8 @@ export default function Agenda() {
   const [sampai, setSampai] = useState("");
   const [saring, setSaring] = useState({ status: "", category: "" });
   const [sibuk, setSibuk] = useState(false);
+  const [buka, setBuka] = useState(false);
+  const tutup = () => { setBuka(false); if (edit) { setEdit(null); setForm(kosong); } };
   const hari = rentang(tgl, mode);
   const awal = hari[0], akhir = hari[hari.length - 1];
 
@@ -66,7 +69,7 @@ export default function Agenda() {
     const { error } = edit ? await q.update(isi).eq("id", edit) : await q.insert(tanggal.map(date => ({ ...isi, date })));
     setSibuk(false);
     if (error) return setPesan("Gagal menyimpan. Isianmu masih ada, coba lagi.");
-    setForm(kosong); setEdit(null); setUlang([]); setPesan("Tugas tersimpan."); pop(); void ambil();
+    setForm(kosong); setEdit(null); setUlang([]); setBuka(false); setPesan("Tugas tersimpan."); pop(); void ambil();
   }
   async function status(t: Tugas, s: string) {
     const { error } = await supabase!.from("tasks").update({ status: s }).eq("id", t.id);
@@ -82,7 +85,7 @@ export default function Agenda() {
     setPesan("Tugas dihapus."); void ambil();
   }
   function ubah(t: Tugas) {
-    setTgl(t.date); setEdit(t.id); setUlang([]);
+    setTgl(t.date); setEdit(t.id); setUlang([]); setPesan(""); setBuka(true);
     setForm({ title: t.title, description: t.description, start_time: t.start_time?.slice(0, 5) ?? "", end_time: t.end_time?.slice(0, 5) ?? "", deadline: t.deadline ?? "", priority: t.priority, category: t.category });
   }
   const tampil = data.filter(t => (mode !== "bulanan" || t.date === tgl) && (!saring.status || t.status === saring.status) && (!saring.category || t.category === saring.category));
@@ -134,8 +137,10 @@ export default function Agenda() {
           </article>
         ))}
 
-      <form onSubmit={simpan} className="kartu space-y-3">
+      <Lembar buka={buka} label="Tambah tugas" onBuka={() => { setPesan(""); setBuka(true); }} onTutup={tutup}>
+      <form onSubmit={simpan} className="space-y-3">
         <h2 className="text-xl">{edit ? "Ubah tugas" : "Tambah tugas"}</h2>
+        <p className="text-sm">{tulis(tgl)}</p>
         {bidang("title", "Judul")}
         <label className="block text-sm">Deskripsi<textarea className={isian} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /></label>
         <div className="grid grid-cols-2 gap-3">{bidang("start_time", "Mulai", "time")}{bidang("end_time", "Selesai", "time")}{bidang("deadline", "Tenggat", "date")}{bidang("category", "Kategori")}</div>
@@ -145,9 +150,10 @@ export default function Agenda() {
           {ulang.length > 0 && <label className="block text-sm">Sampai tanggal<input type="date" className={isian} value={sampai} onChange={e => setSampai(e.target.value)} /></label>}
         </fieldset>}
         <button className="tombol" disabled={sibuk}>{sibuk ? "Menyimpan…" : "Simpan tugas"}</button>
-        {edit && <button type="button" className="ml-4 min-h-11 underline" onClick={() => { setEdit(null); setForm(kosong); }}>Batal ubah</button>}
+        {edit && <button type="button" className="ml-4 min-h-11 underline" onClick={tutup}>Batal ubah</button>}
         <p className="text-sm font-bold">{pesan}</p>
       </form>
+      </Lembar>
     </div>
   );
 }
