@@ -17,3 +17,19 @@
 3. Tempel Client ID dan Client Secret ke provider Google di Supabase, lalu aktifkan.
 4. Supabase > Authentication > URL Configuration: Site URL dan Redirect URLs `http://localhost:5173` (tambahkan domain Vercel saat deploy).
 5. Selama consent screen berstatus Testing, tambahkan emailmu sebagai test user.
+
+## GitHub
+1. github.com > New repository, nama `human-habbit`, pilih Private. Jangan centang README, .gitignore, atau license.
+2. Pasang Git, lalu di folder proyek (setelah `npm install`):
+
+       git init -b main
+       git add .
+       git status
+       git commit -m "Tahap 1: fondasi Human Habbit?"
+       git remote add origin https://github.com/USERNAME/human-habbit.git
+       git push -u origin main
+
+## Vercel
+1. vercel.com > Add New > Project > impor repositori ini (preset Vite).
+2. Isi Environment Variables `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`, lalu Deploy.
+3. Tambahkan domain Vercel ke Site URL dan Redirect URLs di Supabase.
