@@ -14,6 +14,8 @@ progress::-webkit-progress-value{background:#5C7354;border-radius:99px;transitio
 progress::-moz-progress-bar{background:#5C7354;transition:width .6s ease}
 input[type=checkbox]{accent-color:#5C7354}
 input[type=checkbox]:checked,.centang[aria-pressed=true]{animation:pop .35s ease}
+.rayakan{animation:rayakan .6s ease}
+@keyframes rayakan{40%{scale:1.03;box-shadow:0 0 0 6px #a7f3d0}}
 .halaman{animation:pudar .35s ease}
 .habi-badan{animation:apung 4s ease-in-out infinite}
 .habi-daun{transform-origin:60px 56px;animation:goyang 5s ease-in-out infinite}

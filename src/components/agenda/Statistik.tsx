@@ -20,6 +20,8 @@ export default function Statistik({ data, tanggal, harian, aktivitas, onPilih }:
   const banyak = aktivitasTeratas(ini).slice(0, 3);
   const estimasi = ini.filter(a => a.estimate_minutes && a.actual_minutes !== null);
 
+  const perKategori = [...new Set(ini.map(a => a.category || "Lainnya"))].map(k => [k, ringkas(ini.filter(a => (a.category || "Lainnya") === k))] as const).filter(([, x]) => x.dasar).sort((a, b) => b[1].dasar - a[1].dasar);
+
   return (
     <div className="space-y-4">
       <div className="flex gap-2">{(["harian", "mingguan", "bulanan"] as const).map(m => <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)} className={`min-h-11 rounded-full px-4 capitalize ${mode === m ? "bg-emerald-200 font-bold" : "bg-slate-100"}`}>{m}</button>)}</div>
@@ -44,6 +46,8 @@ export default function Statistik({ data, tanggal, harian, aktivitas, onPilih }:
           <div><p className="text-sm font-bold">Paling sering direncanakan</p>{banyak.map(([nama, n]) => <p key={nama} className="text-sm">{nama} · {n}×</p>)}</div>
           <div><p className="text-sm font-bold">Pola waktu</p>{!pola.length && <p className="text-sm">Belum ada agenda berjam.</p>}{pola.map(([l, x]) => <p key={l} className="text-sm">{l}: {x.selesai} dari {x.dasar} tercapai</p>)}</div>
         </div>
+        {perKategori.length > 0 && <div><p className="text-sm font-bold">Analisis kategori</p>{perKategori.map(([k, x]) => <label key={k} className="block text-sm">{k}: {x.selesai} dari {x.dasar} tercapai<progress className="w-full" value={x.selesai} max={x.dasar} /></label>)}</div>}
+        {estimasi.length > 0 && <details><summary className="min-h-11 cursor-pointer py-2 text-sm font-bold">Estimasi dan realisasi per aktivitas</summary>{estimasi.map(a => { const d = a.actual_minutes! - a.estimate_minutes!; return <p key={a.id} className="text-sm">{a.title}: perkiraan {a.estimate_minutes} menit, nyata {a.actual_minutes} menit ({d === 0 ? "pas" : `${Math.abs(d)} menit ${d > 0 ? "lebih lama" : "lebih cepat"}`})</p>; })}</details>}
         {estimasi.length > 0 && <p className="text-sm">Durasi {estimasi.length} agenda: estimasi {estimasi.reduce((n, a) => n + a.estimate_minutes!, 0)} menit, realisasi {estimasi.reduce((n, a) => n + a.actual_minutes!, 0)} menit.</p>}
       </>)}
       <div>

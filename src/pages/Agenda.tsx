@@ -43,6 +43,7 @@ export default function AgendaHarian() {
   const [ulang, setUlang] = useState<{ a: Agenda; date: string; start: string; end: string } | null>(null);
   const [buang, setBuang] = useState<Agenda | null>(null);
   const [tunda, setTunda] = useState<Agenda[]>([]);
+  const [baru, setBaru] = useState("");
   const [sapa, setSapa] = useState("");
   const [pesan, setPesan] = useState("");
   const [galat, setGalat] = useState("");
@@ -93,6 +94,7 @@ export default function AgendaHarian() {
     if (status === "dijadwalkan_ulang") return setUlang({ a, date: tambah(a.date < now ? now : a.date, 1), start: jam(a.start_time), end: jam(a.end_time) });
     if (!await perbarui(a.id, { status })) return;
     if (status === "selesai") pop();
+    setBaru(status === "selesai" ? a.id : "");
     setSapa(status === "selesai" ? "Satu langkah berhasil kamu selesaikan. Terus bertumbuh!" : "");
   }
   async function simpanRefleksi() {
@@ -134,7 +136,7 @@ export default function AgendaHarian() {
     return (
       <li key={a.id} className="relative pl-9">
         <span aria-hidden className="absolute left-0 top-4 grid h-6 w-6 place-items-center rounded-full border-2 bg-white text-sm font-bold" style={{ borderColor: st.titik, color: st.titik }}>{st.ikon}</span>
-        <article aria-label={a.title} className="kartu !bg-white" style={{ borderLeft: `6px solid ${warnaKategori(a.category, kategori)}` }}>
+        <article aria-label={a.title} className={`kartu !bg-white ${baru === a.id ? "rayakan" : ""}`} style={{ borderLeft: `6px solid ${warnaKategori(a.category, kategori)}` }}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-slate-500">{a.start_time ? `${jam(a.start_time)}${a.end_time ? "–" + jam(a.end_time) : ""}` : "Tanpa jam"}</p>
@@ -154,9 +156,11 @@ export default function AgendaHarian() {
             {a.series_id && <Repeat size={14} aria-label="Agenda berulang" />}
           </p>
           {lewat && <p className="mt-1 text-xs text-sky-800">Waktunya sudah lewat. Tandai kalau sudah sempat, ya.</p>}
+          {(a.description || a.subtasks?.length > 0 || a.attachments?.length > 0) && <details><summary className="min-h-11 cursor-pointer py-2 text-sm font-bold">Detail{a.subtasks?.length ? ` (${a.subtasks.filter(s => s.d).length}/${a.subtasks.length} subtask)` : ""}</summary>
           {a.description && <p className="mt-1 whitespace-pre-wrap break-words text-sm">{a.description}</p>}
           {a.subtasks?.length > 0 && <ul className="mt-1">{a.subtasks.map((s, i) => <li key={i}><label className="flex min-h-9 items-center gap-2 text-sm"><input type="checkbox" checked={s.d} disabled={sibuk} onChange={() => perbarui(a.id, { subtasks: a.subtasks.map((x, j) => (j === i ? { ...x, d: !x.d } : x)) })} /><span className={s.d ? "line-through opacity-60" : ""}>{s.t}</span></label></li>)}</ul>}
           {a.attachments?.map(l => <button key={l.path} className="flex min-h-11 items-center gap-1 break-all text-left text-sm underline" onClick={() => bukaLampiran(l.path)}><Paperclip size={14} />{l.name}</button>)}
+          </details>}
           <div className="flex flex-wrap gap-x-4 text-sm">
             {(["selesai", "sebagian", "tidak"].includes(a.status) || Object.keys(a.reflection ?? {}).length > 0) && <button className="min-h-11 font-bold text-emerald-800" onClick={() => bukaRefleksi(a)}>{Object.keys(a.reflection ?? {}).length ? "Lihat refleksi" : "Tambah refleksi"}</button>}
             {(a.focus || (fokus.length < 3 && a.status !== "batal" && a.status !== "dijadwalkan_ulang")) && <button aria-pressed={!!a.focus} disabled={sibuk} className="min-h-11 font-bold text-amber-700" onClick={() => perbarui(a.id, { focus: !a.focus })}>{a.focus ? "★ Fokus" : "☆ Jadikan fokus"}</button>}
