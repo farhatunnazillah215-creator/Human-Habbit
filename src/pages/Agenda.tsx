@@ -9,6 +9,7 @@ import Habi from "../components/Habi";
 import Dialog from "../components/agenda/Dialog";
 import FormAgenda, { warnaKategori } from "../components/agenda/FormAgenda";
 import RefleksiHarian from "../components/agenda/RefleksiHarian";
+import TambahCepat from "../components/agenda/TambahCepat";
 import Statistik from "../components/agenda/Statistik";
 
 const format = (t: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("id-ID", { ...o, timeZone: "UTC" }).format(new Date(t + "T00:00:00Z"));
@@ -40,6 +41,8 @@ export default function AgendaHarian() {
   const [refleksi, setRefleksi] = useState<{ a: Agenda; isi: Record<string, string>; menit: string } | null>(null);
   const [ulang, setUlang] = useState<{ a: Agenda; date: string; start: string; end: string } | null>(null);
   const [buang, setBuang] = useState<Agenda | null>(null);
+  const [tunda, setTunda] = useState<Agenda[]>([]);
+  const [sapa, setSapa] = useState("");
   const [pesan, setPesan] = useState("");
   const [galat, setGalat] = useState("");
   const [sibuk, setSibuk] = useState(false);
@@ -52,16 +55,17 @@ export default function AgendaHarian() {
   async function muat() {
     const ke = ++minta.current;
     try {
-      const [tugas, ref, kat, berefleksi] = await Promise.all([
+      const [tugas, ref, kat, berefleksi, lama] = await Promise.all([
         semua(() => supabase!.from("tasks").select("*").gte("date", awalMuat).lte("date", akhirMuat)),
         semua(() => supabase!.from("reflections").select("id,date,answers").eq("period", "agenda")),
         semua(() => supabase!.from("task_categories").select("id,name,color")),
         supabase!.from("tasks").select("*").neq("reflection", "{}").order("date", { ascending: false }).limit(50).then(r => { if (r.error) throw r.error; return r.data; }),
+        supabase!.from("tasks").select("*").lt("date", now).in("status", ["menunggu", "berlangsung"]).order("date", { ascending: false }).limit(30).then(r => { if (r.error) throw r.error; return r.data; }),
       ]);
       if (ke !== minta.current) return;
-      setData(tugas); setHarian(ref.sort((a, b) => b.date.localeCompare(a.date))); setRefleksiLama(berefleksi as Agenda[]);
+      setTunda(lama as Agenda[]); setData(tugas); setHarian(ref.sort((a, b) => b.date.localeCompare(a.date))); setRefleksiLama(berefleksi as Agenda[]);
       setSendiri(Object.fromEntries(kat.map(k => [k.name, k.color]))); setGalat("");
-    } catch { if (ke === minta.current) setGalat("Gagal memuat agenda. Periksa koneksi, dan pastikan 007_agenda.sql sudah dijalankan."); }
+    } catch { if (ke === minta.current) setGalat("Gagal memuat agenda. Periksa koneksi, dan pastikan 007_agenda.sql dan 008_agenda_fokus.sql sudah dijalankan."); }
   }
   useEffect(() => { void muat(); }, [awalMuat, akhirMuat]);
 
@@ -88,7 +92,7 @@ export default function AgendaHarian() {
     if (status === "dijadwalkan_ulang") return setUlang({ a, date: tambah(a.date < now ? now : a.date, 1), start: jam(a.start_time), end: jam(a.end_time) });
     if (!await perbarui(a.id, { status })) return;
     if (status === "selesai") pop();
-    if (status === "selesai" || status === "sebagian" || status === "tidak") bukaRefleksi({ ...a, status });
+    setSapa(status === "selesai" ? "Satu langkah berhasil kamu selesaikan. Terus bertumbuh!" : "");
   }
   async function simpanRefleksi() {
     const { a, isi, menit } = refleksi!;
@@ -121,9 +125,11 @@ export default function AgendaHarian() {
     if (jendela) { jendela.opener = null; jendela.location.href = data.signedUrl; } else window.location.assign(data.signedUrl);
   }
 
+  const fokus = hariItu.filter(a => a.focus && a.status !== "batal" && a.status !== "dijadwalkan_ulang");
+  const fokusSelesai = fokus.filter(a => a.status === "selesai").length;
   const baris = (a: Agenda) => {
     const st = STATUS[a.status];
-    const lewat = a.status === "menunggu" && (a.date < now || (a.date === now && !!a.end_time && jam(a.end_time) < jamKini()));
+    const lewat = (a.status === "menunggu") && (a.date < now || (a.date === now && !!a.end_time && jam(a.end_time) < jamKini()));
     return (
       <li key={a.id} className="relative pl-9">
         <span aria-hidden className="absolute left-0 top-4 grid h-6 w-6 place-items-center rounded-full border-2 bg-white text-sm font-bold" style={{ borderColor: st.titik, color: st.titik }}>{st.ikon}</span>
@@ -152,6 +158,7 @@ export default function AgendaHarian() {
           {a.attachments?.map(l => <button key={l.path} className="flex min-h-11 items-center gap-1 break-all text-left text-sm underline" onClick={() => bukaLampiran(l.path)}><Paperclip size={14} />{l.name}</button>)}
           <div className="flex flex-wrap gap-x-4 text-sm">
             {(["selesai", "sebagian", "tidak"].includes(a.status) || Object.keys(a.reflection ?? {}).length > 0) && <button className="min-h-11 font-bold text-emerald-800" onClick={() => bukaRefleksi(a)}>{Object.keys(a.reflection ?? {}).length ? "Lihat refleksi" : "Tambah refleksi"}</button>}
+            {(a.focus || (fokus.length < 3 && a.status !== "batal" && a.status !== "dijadwalkan_ulang")) && <button aria-pressed={!!a.focus} disabled={sibuk} className="min-h-11 font-bold text-amber-700" onClick={() => perbarui(a.id, { focus: !a.focus })}>{a.focus ? "★ Fokus" : "☆ Jadikan fokus"}</button>}
             <button className="min-h-11 underline" onClick={() => setForm({ awal: a })}>Ubah</button>
             <button className="min-h-11 underline" onClick={() => setBuang(a)}>Hapus</button>
           </div>
@@ -184,6 +191,34 @@ export default function AgendaHarian() {
 
       {galat && <div role="alert" className={kartu}>{galat} <button className="min-h-11 font-bold underline" onClick={muat}>Coba lagi</button></div>}
       {pesan && !form && !refleksi && !ulang && !buang && <p role="alert" className={`${kartu} font-bold text-rose-700`}>{pesan}</p>}
+
+      {sapa && <div role="status" className={`${kartu} flex items-center gap-3 !bg-emerald-50`}><Habi size={56} ekspresi="semangat" /><p className="font-bold">{sapa}</p></div>}
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <TambahCepat key={tgl} tanggal={tgl} kategori={Object.keys(kategori)} onSimpan={muat} />
+        <section className={`${kartu} !bg-yellow-50`} aria-label="Fokus Hari Ini">
+          <h2 className="text-xl">{tgl === now ? "Fokus Hari Ini" : "Fokus tanggal ini"}</h2>
+          {!fokus.length ? <p className="text-sm">Pilih sampai tiga hal terpenting dengan tombol ☆ pada agenda. Sisanya boleh menyusul.</p> : <>
+            <progress className="mt-1 w-full" aria-label="Progres fokus" value={fokusSelesai} max={fokus.length} />
+            <p className="text-sm">{fokusSelesai} dari {fokus.length} tercapai</p>
+            <ul>{fokus.map(a => <li key={a.id} className="flex items-center gap-2">
+              <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2"><input type="checkbox" checked={a.status === "selesai"} disabled={sibuk} onChange={() => ubahStatus(a, a.status === "selesai" ? "menunggu" : "selesai")} /><span className={`break-words ${a.status === "selesai" ? "line-through opacity-60" : ""}`}>★ {a.title}</span></label>
+              <button className="min-h-11 text-sm underline" disabled={sibuk} onClick={() => perbarui(a.id, { focus: false })}>Lepas</button>
+            </li>)}</ul>
+          </>}
+        </section>
+      </div>
+
+      {tunda.length > 0 && <details className={`${kartu} !bg-sky-50`}>
+        <summary className="min-h-11 cursor-pointer font-judul text-xl">Agenda tertunda ({tunda.length}{tunda.length === 30 ? " terbaru" : ""})</summary>
+        <p className="text-sm">Tidak apa-apa, kamu bisa mengatur ulang rencanamu. Yang dibiarkan tetap tersimpan di sini.</p>
+        <ul>{tunda.map(a => <li key={a.id} className="flex flex-wrap items-center gap-x-4 border-t border-sky-200 py-1 text-sm">
+          <span className="min-w-0 flex-1 break-words">{a.title} ({format(a.date, { day: "numeric", month: "short" })})</span>
+          <button className="min-h-11 font-bold underline" onClick={() => ubahStatus(a, "dijadwalkan_ulang")}>Jadwalkan ulang</button>
+          <button className="min-h-11 underline" disabled={sibuk} onClick={() => ubahStatus(a, "selesai")}>Sudah tercapai</button>
+          <button className="min-h-11 underline" disabled={sibuk} onClick={() => ubahStatus(a, "batal")}>Batalkan</button>
+        </li>)}</ul>
+      </details>}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-2">
@@ -225,14 +260,14 @@ export default function AgendaHarian() {
           <section aria-label="Timeline aktivitas" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-2xl">{format(tgl, { weekday: "long", day: "numeric", month: "long" })}</h2>
-              <button className="tombol flex items-center gap-2" onClick={() => { setPesan(""); setForm({ awal: null }); }}><Plus size={18} />Tambah agenda</button>
+              <button className="tombol flex items-center gap-2" onClick={() => { setPesan(""); setForm({ awal: null }); }}><Plus size={18} />Tambah detail</button>
             </div>
             <div className="flex gap-2">
               <select aria-label="Saring status" className={isian} value={saring.status} onChange={e => setSaring({ ...saring, status: e.target.value })}><option value="">Semua status</option>{(Object.keys(STATUS) as Status[]).map(k => <option key={k} value={k}>{STATUS[k].label}</option>)}</select>
               <select aria-label="Saring kategori" className={isian} value={saring.category} onChange={e => setSaring({ ...saring, category: e.target.value })}><option value="">Semua kategori</option>{[...new Set([...Object.keys(kategori), ...(data ?? []).map(a => a.category).filter(Boolean)])].map(k => <option key={k}>{k}</option>)}</select>
             </div>
             {!data && !galat && <p className={kartu}>Memuat agenda…</p>}
-            {data && !tampil.length && <div className={`${kartu} flex items-center gap-3`}><Habi size={56} /><p className="text-sm">{hariItu.length ? "Tidak ada agenda yang cocok dengan saringan." : "Belum ada agenda. Habbi siap menemanimu menyusun satu rencana kecil."}</p></div>}
+            {data && !tampil.length && <div className={`${kartu} flex items-center gap-3`}><Habi size={56} /><p className="text-sm">{hariItu.length ? "Tidak ada agenda yang cocok dengan saringan." : "Taman harimu masih kosong. Yuk, mulai dengan satu rencana kecil!"}</p></div>}
             {berjam.length > 0 && <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-3 before:top-2 before:w-0.5 before:bg-emerald-200">{berjam.map(baris)}</ol>}
             {tanpaJam.length > 0 && <><h3 className="font-judul text-xl">Tanpa Jadwal</h3><ul className="space-y-3">{tanpaJam.map(baris)}</ul></>}
           </section>

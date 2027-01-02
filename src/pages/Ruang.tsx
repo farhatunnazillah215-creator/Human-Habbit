@@ -53,7 +53,7 @@ export default function Ruang() {
   const aktif = d.habits.filter(h => !h.archived);
   const centang = new Set(d.habit_logs.map(l => l.habit_id + l.date));
   const sudah = (h: any, t: string) => centang.has(h.id + t);
-  const tugasHari = d.tasks.filter(t => t.date === now || (t.deadline === now && t.status === "menunggu"))
+  const tugasHari = d.tasks.filter(t => t.date === now || (t.deadline === now && (t.status === "menunggu" || t.status === "berlangsung")))
     .sort((a, b) => BOBOT[a.priority] - BOBOT[b.priority] || (a.start_time ?? "99").localeCompare(b.start_time ?? "99"));
   const dihitung = tugasHari.filter(t => t.status !== "batal");
   const beres = dihitung.filter(t => t.status === "selesai").length;
@@ -134,10 +134,10 @@ export default function Ruang() {
             <li key={t.id} className="flex flex-wrap items-center gap-3 py-3">
               <input type="checkbox" className="h-6 w-6 accent-zaitun" aria-label={`Selesaikan ${t.title}`} checked={t.status === "selesai"} onChange={e => ubahStatus(t.id, e.target.checked ? "selesai" : "menunggu")} />
               <div className="flex-1">
-                <p className={t.status === "menunggu" ? "font-bold" : "line-through opacity-60"}>{t.title}</p>
+                <p className={t.status === "menunggu" || t.status === "berlangsung" ? "font-bold" : "line-through opacity-60"}>{t.title}</p>
                 <p className="text-sm">{t.start_time && `${t.start_time.slice(0, 5)}${t.end_time ? "–" + t.end_time.slice(0, 5) : ""}. `}Prioritas {t.priority}.{t.deadline && ` Tenggat ${format(t.deadline, { day: "numeric", month: "short" })}.`}</p>
               </div>
-              <select aria-label={`Status ${t.title}`} className="min-h-11 rounded-lg border border-sage bg-kertas" value={t.status} onChange={e => ubahStatus(t.id, e.target.value)}><option value="menunggu">Menunggu</option><option value="selesai">Selesai</option><option value="batal">Batal</option></select>
+              <select aria-label={`Status ${t.title}`} className="min-h-11 rounded-lg border border-sage bg-kertas" value={t.status} onChange={e => ubahStatus(t.id, e.target.value)}><option value="menunggu">Menunggu</option><option value="berlangsung">Berlangsung</option><option value="selesai">Selesai</option><option value="sebagian">Sebagian</option><option value="tidak">Tidak tercapai</option>{t.status === "dijadwalkan_ulang" && <option value="dijadwalkan_ulang">Dijadwalkan ulang</option>}<option value="batal">Batal</option></select>
             </li>
           ))}
         </ul>

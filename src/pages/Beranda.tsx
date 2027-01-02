@@ -91,7 +91,7 @@ export default function Beranda() {
     setSibuk("");
   }
   const bulanIni = (t: string) => t.slice(0, 7) === now.slice(0, 7);
-  const tugasHari = (d?.tasks ?? []).filter(t => t.status !== "batal" && t.status !== "dijadwalkan_ulang" && (t.date === now || (t.deadline === now && t.status === "menunggu")))
+  const tugasHari = (d?.tasks ?? []).filter(t => t.status !== "batal" && t.status !== "dijadwalkan_ulang" && (t.date === now || (t.deadline === now && (t.status === "menunggu" || t.status === "berlangsung"))))
     .sort((a, b) => (a.start_time ?? "99").localeCompare(b.start_time ?? "99"));
   const selesai = (d?.tasks ?? []).filter(t => t.status === "selesai" && t.date <= now);
   const ringkasan: [number, string][] = [

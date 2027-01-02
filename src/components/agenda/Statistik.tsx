@@ -2,7 +2,7 @@ import { useState } from "react";
 import { STATUS, TANYA_AKTIVITAS, TANYA_HARIAN, aktivitasTeratas, hariPeriode, jam, periodeSebelum, ringkas, type Agenda, type Periode, type Status } from "../../lib/agenda";
 
 const format = (t: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("id-ID", { ...o, timeZone: "UTC" }).format(new Date(t + "T00:00:00Z"));
-const GRAFIK: Status[] = ["selesai", "sebagian", "tidak", "menunggu"];
+const GRAFIK: Status[] = ["selesai", "sebagian", "tidak", "berlangsung", "menunggu"];
 const WAKTU: [string, (j: number) => boolean][] = [["Pagi (04–11)", j => j >= 4 && j < 11], ["Siang (11–15)", j => j >= 11 && j < 15], ["Sore (15–18)", j => j >= 15 && j < 18], ["Malam", j => j >= 18 || j < 4]];
 
 type Props = { data: Agenda[]; tanggal: string; harian: { date: string; answers: Record<string, string> }[]; aktivitas: Agenda[]; onPilih: (t: string) => void };
@@ -52,7 +52,7 @@ export default function Statistik({ data, tanggal, harian, aktivitas, onPilih }:
         {harian.map(h => (
           <details key={h.date} className="border-b border-slate-200">
             <summary className="min-h-11 cursor-pointer py-2 text-sm">Harian · {format(h.date, { day: "numeric", month: "long", year: "numeric" })}</summary>
-            {TANYA_HARIAN.map(([k, q]) => h.answers[k] && <p key={k} className="mb-1 whitespace-pre-wrap text-sm"><b>{q}</b><br />{h.answers[k]}</p>)}
+            {[...TANYA_HARIAN, ["perbaiki", "Apa satu hal yang ingin kamu perbaiki?"]].map(([k, q]) => h.answers[k] && <p key={k} className="mb-1 whitespace-pre-wrap text-sm"><b>{q}</b><br />{h.answers[k]}</p>)}
             <button className="min-h-11 text-sm underline" onClick={() => onPilih(h.date)}>Buka dan ubah</button>
           </details>
         ))}

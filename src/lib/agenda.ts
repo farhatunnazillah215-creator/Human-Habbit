@@ -1,23 +1,24 @@
 import { tambah, urut } from "./waktu";
 
-export type Status = "menunggu" | "selesai" | "sebagian" | "tidak" | "dijadwalkan_ulang" | "batal";
+export type Status = "menunggu" | "berlangsung" | "selesai" | "sebagian" | "tidak" | "dijadwalkan_ulang" | "batal";
 export type Lampiran = { path: string; name: string };
 export type Agenda = {
   id: string; title: string; description: string; date: string; start_time: string | null; end_time: string | null; deadline: string | null;
   priority: "rendah" | "sedang" | "tinggi"; category: string; status: Status; remind_minutes: number | null;
   subtasks: { t: string; d: boolean }[]; estimate_minutes: number | null; actual_minutes: number | null;
-  reflection: Record<string, string>; attachments: Lampiran[]; series_id: string | null; rescheduled_from: string | null;
+  reflection: Record<string, string>; focus?: boolean; attachments: Lampiran[]; series_id: string | null; rescheduled_from: string | null;
 };
 
 export const STATUS: Record<Status, { label: string; ikon: string; warna: string; titik: string }> = {
-  menunggu: { label: "Belum ditandai", ikon: "○", warna: "bg-slate-100 text-slate-700", titik: "#94a3b8" },
+  menunggu: { label: "Belum dimulai", ikon: "○", warna: "bg-slate-100 text-slate-700", titik: "#94a3b8" },
+  berlangsung: { label: "Sedang berlangsung", ikon: "▶", warna: "bg-violet-100 text-violet-900", titik: "#8b5cf6" },
   selesai: { label: "Tercapai", ikon: "✓", warna: "bg-emerald-100 text-emerald-900", titik: "#10b981" },
   sebagian: { label: "Sebagian", ikon: "◐", warna: "bg-yellow-100 text-yellow-900", titik: "#eab308" },
   tidak: { label: "Tidak tercapai", ikon: "✕", warna: "bg-rose-100 text-rose-900", titik: "#f43f5e" },
   dijadwalkan_ulang: { label: "Dijadwalkan ulang", ikon: "↻", warna: "bg-sky-100 text-sky-900", titik: "#0ea5e9" },
   batal: { label: "Dibatalkan", ikon: "–", warna: "bg-stone-200 text-stone-600", titik: "#a8a29e" },
 };
-export const KATEGORI: Record<string, string> = { Belajar: "#bae6fd", Pekerjaan: "#fde68a", Personal: "#fed7aa", Kreativitas: "#e9d5ff", Ibadah: "#a7f3d0", Kesehatan: "#fbcfe8", Lainnya: "#e7e5e4" };
+export const KATEGORI: Record<string, string> = { Belajar: "#bae6fd", Pekerjaan: "#fde68a", Personal: "#fed7aa", Kreativitas: "#e9d5ff", Ibadah: "#a7f3d0", Kesehatan: "#fbcfe8", Sosial: "#c7d2fe", Lainnya: "#e7e5e4" };
 export const TANYA_AKTIVITAS: [string, string][] = [["pengalaman", "Bagaimana pengalamanmu melakukan aktivitas ini?"], ["berhasil", "Apa yang berhasil kamu lakukan atau pelajari?"], ["kendala", "Apa kendala yang kamu hadapi?"], ["perbaikan", "Apa yang ingin diperbaiki ke depannya?"]];
 export const TANYA_HARIAN: [string, string][] = [["rasa", "Bagaimana perasaanmu hari ini?"], ["terbaik", "Apa hal terbaik yang berhasil kamu lakukan?"], ["belum", "Apa yang belum berjalan sesuai rencana?"], ["pelajaran", "Apa yang kamu pelajari hari ini?"], ["besok", "Apa yang ingin kamu prioritaskan besok?"]];
 
@@ -27,7 +28,7 @@ export const urutWaktu = (a: Agenda, b: Agenda) => (a.start_time ?? "99").locale
 /** Tingkat penyelesaian: tercapai dihitung 1, sebagian ½. Yang dibatalkan atau dijadwalkan ulang tidak masuk pembagi. */
 export function ringkas(list: Agenda[]) {
   const n = (s: Status) => list.filter(a => a.status === s).length;
-  const selesai = n("selesai"), sebagian = n("sebagian"), tidak = n("tidak"), ulang = n("dijadwalkan_ulang"), menunggu = n("menunggu");
+  const selesai = n("selesai"), sebagian = n("sebagian"), tidak = n("tidak"), ulang = n("dijadwalkan_ulang"), menunggu = n("menunggu") + n("berlangsung");
   const dasar = selesai + sebagian + tidak + menunggu;
   return { total: list.length - n("batal"), selesai, sebagian, tidak, ulang, menunggu, dasar, persen: dasar ? Math.round(((selesai + sebagian / 2) / dasar) * 100) : null };
 }
