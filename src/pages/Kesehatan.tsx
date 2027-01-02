@@ -5,7 +5,7 @@ import { hariIni, tambah } from "../lib/waktu";
 import Lembar from "../components/Lembar";
 
 // Data di halaman ini sengaja tidak disimpan di perangkat (tanpa draf localStorage)
-// dan tidak dimuat oleh Ruang Diri.
+// dan tidak dimuat oleh Beranda.
 type Haid = { id: string; start_date: string; end_date: string | null; notes: string };
 const kosong = () => ({ start_date: hariIni(), end_date: "", notes: "" });
 const isian = "min-h-12 w-full rounded-lg border border-sage bg-kertas px-3";
@@ -93,7 +93,7 @@ function Pelacak({ id }: { id: string }) {
         <section className="kartu space-y-3">
           <h2 className="text-xl">Pelacak menstruasi</h2>
           <p>Fitur opsional. Aktifkan hanya kalau kamu membutuhkannya.</p>
-          <p className="text-sm">Catatanmu hanya bisa dibuka dengan akunmu, tidak tampil di Ruang Diri, dan bisa kamu hapus kapan saja.</p>
+          <p className="text-sm">Catatanmu hanya bisa dibuka dengan akunmu, datanya tidak tampil di Beranda, dan bisa kamu hapus kapan saja.</p>
           <button className="tombol" disabled={sibuk} onClick={() => atur(true)}>Aktifkan pelacak</button>
           {data.length > 0 && <div className="border-t border-sage/50 pt-3">
             <p className="text-sm">Riwayat lamamu ({data.length} catatan) masih tersimpan.</p>

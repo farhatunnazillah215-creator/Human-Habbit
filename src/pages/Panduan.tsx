@@ -2,11 +2,10 @@ import { Link } from "react-router-dom";
 import { menu } from "../menu";
 
 const ISI: Record<string, string> = {
-  "/": "Sekilas hari ini: kebiasaan, kalender, progres bulan, dan evaluasi minggu ini.",
-  "/ruang": "Ringkasan hari ini: tugas, kebiasaan, kalender, dan refleksi harian atau bulanan.",
+  "/": "Sekilas hari ini: kebiasaan, agenda, kalender, progres bulan, dan evaluasi minggu ini.",
   "/agenda": "Tekan Tambah tugas. Pilih hari pengulangan kalau tugasnya rutin (paling lama 90 hari).",
   "/kebiasaan": "Pilih hari yang dipantau, lalu tandai setiap selesai. Kebiasaan yang diarsipkan tetap menyimpan riwayat.",
-  "/jurnal": "Tulis cerita dan suasana hati. Cari lewat kata, tag, atau tanggal di kalender.",
+  "/jurnal": "Tulis cerita dan suasana hati. Cari lewat kata, tag, atau tanggal di kalender. Evaluasi harian dan bulanan ada di halaman ini.",
   "/tujuan": "Buat tujuan, lalu geser progresnya sedikit demi sedikit.",
   "/quran": "Catat surah, ayat, dan halaman yang dibaca. Atur target harian untuk melihat progres khatam.",
   "/pengingat": "Pesan untuk dirimu. Pengingat berjam hanya muncul selama aplikasi terbuka.",

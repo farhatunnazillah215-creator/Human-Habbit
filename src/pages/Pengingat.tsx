@@ -8,7 +8,7 @@ export default function Pengingat() {
   return (<><h1 className="mb-4 text-3xl">Pengingat Diri</h1>
     <Catatan tabel="reminders"
       awal={() => ({ text: "", date: hariIni(), time: "", repeat: "sekali", pinned: "ya" })}
-      bidang={[{ k: "text", label: "Pesan untuk dirimu", type: "area", wajib: true }, { k: "date", label: "Tanggal mulai", type: "date", wajib: true }, { k: "time", label: "Jam (opsional, waktu setempat)", type: "time" }, { k: "repeat", label: "Ulangi", opsi: ["sekali", "harian", "mingguan"] }, { k: "pinned", label: "Tampilkan di Ruang Diri", opsi: ["ya", "tidak"] }]}
+      bidang={[{ k: "text", label: "Pesan untuk dirimu", type: "area", wajib: true }, { k: "date", label: "Tanggal mulai", type: "date", wajib: true }, { k: "time", label: "Jam (opsional, waktu setempat)", type: "time" }, { k: "repeat", label: "Ulangi", opsi: ["sekali", "harian", "mingguan"] }, { k: "pinned", label: "Tampilkan di Beranda", opsi: ["ya", "tidak"] }]}
       atas={() => (
         <div className="kartu bg-mentega/30 text-sm">
           <p>Pengingat berjam hanya muncul selama Human Habbit terbuka. Tidak ada notifikasi saat aplikasi ditutup.</p>

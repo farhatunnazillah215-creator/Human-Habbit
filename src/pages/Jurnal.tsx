@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Catatan from "../components/Catatan";
+import Refleksi from "../components/Refleksi";
 import { hariIni, tambah, urut } from "../lib/waktu";
 
 const MOOD = ["Senang", "Tenang", "Bersyukur", "Lelah", "Sedih", "Cemas", "Termotivasi", "Lainnya"];
@@ -12,6 +13,10 @@ export default function Jurnal() {
   const awal = bulan + "-01";
   const hari = Array.from({ length: 31 }, (_, i) => tambah(awal, i)).filter(t => t.startsWith(bulan));
   return (<><h1 className="mb-4 text-3xl">Jurnalku</h1>
+    <details className="mb-3" open={new URLSearchParams(window.location.search).has("refleksi")}>
+      <summary className="kartu min-h-11 cursor-pointer font-bold">Evaluasi dan refleksi</summary>
+      <div className="mt-2"><Refleksi /></div>
+    </details>
     <Catatan tabel="journal_entries"
       awal={() => ({ date: hariIni(), type: JENIS[0], title: "", mood: MOOD[1], content: "", tags: "", achievements: "", lessons: "", improvements: "" })}
       bidang={[{ k: "date", label: "Tanggal", type: "date", wajib: true }, { k: "type", label: "Jenis", opsi: JENIS }, { k: "title", label: "Judul", wajib: true }, { k: "mood", label: "Suasana hati", opsi: MOOD }, { k: "content", label: "Ceritakan", type: "area" }, { k: "tags", label: "Tag (pisahkan dengan koma)" }, { k: "achievements", label: "Pencapaian" }, { k: "lessons", label: "Pelajaran" }, { k: "improvements", label: "Yang ingin diperbaiki" }]}

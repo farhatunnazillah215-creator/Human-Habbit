@@ -32,7 +32,7 @@ export default function Kebiasaan() {
   const [edit, setEdit] = useState<string | null>(null);
   const [arsip, setArsip] = useState(false);
   const [pesan, setPesan] = useState("Memuat…");
-  const [buka, setBuka] = useState(false);
+  const [buka, setBuka] = useState(() => new URLSearchParams(window.location.search).has("tambah"));
   const [sibuk, setSibuk] = useState(false);
   const tutup = () => { setBuka(false); if (edit) { setEdit(null); setForm(kosong()); } };
 

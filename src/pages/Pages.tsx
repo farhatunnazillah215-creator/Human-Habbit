@@ -5,7 +5,7 @@ import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import AturSuara from "../components/AturSuara";
 
-/** Halaman privat hanya dipintas dari Profil, tidak dari Ruang Diri. */
+/** Halaman privat hanya dipintas dari Profil, bukan daftar umum lainnya. */
 export const Pintasan = ({ privat = false }: { privat?: boolean }) => (
   <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
     {menu.filter(m => !m.utama && (privat || !m.privat)).map(({ path, pendek, Icon }) => (
