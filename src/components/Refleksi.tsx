@@ -23,7 +23,7 @@ export default function Refleksi() {
   async function ambil() {
     const semua: any[] = [];
     for (let i = 0; ; i += 1000) {
-      const { data, error } = await supabase!.from("reflections").select("*").order("date", { ascending: false }).order("id").range(i, i + 999);
+      const { data, error } = await supabase!.from("reflections").select("*").in("period", ["harian", "bulanan"]).order("date", { ascending: false }).order("id").range(i, i + 999);
       if (error) return setPesan("Gagal memuat refleksi. Sudahkah 005_refleksi.sql dijalankan?");
       semua.push(...data);
       if (data.length < 1000) break;

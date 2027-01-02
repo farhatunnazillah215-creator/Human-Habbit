@@ -7,7 +7,7 @@ import samping from "../assets/samping.webp";
 export default function Layout() {
   const { pathname } = useLocation();
   return (
-    <div className={`min-h-screen md:pl-60 ${pathname === "/" ? "bg-slate-50" : ""}`}>
+    <div className={`min-h-screen md:pl-60 ${pathname === "/" || pathname === "/agenda" ? "bg-emerald-50/50" : ""}`}>
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col overflow-y-auto border-r border-slate-200 bg-white text-slate-900 md:flex">
         <div className="flex items-center gap-2 p-4"><img src={logo} alt="" className="h-16 mix-blend-multiply" /><span className="font-judul text-xl leading-tight text-green-950">Human<br />Habbit</span></div>
         <nav aria-label="Menu" className="px-3">

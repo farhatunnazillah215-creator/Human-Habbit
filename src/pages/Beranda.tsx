@@ -91,7 +91,7 @@ export default function Beranda() {
     setSibuk("");
   }
   const bulanIni = (t: string) => t.slice(0, 7) === now.slice(0, 7);
-  const tugasHari = (d?.tasks ?? []).filter(t => t.status !== "batal" && (t.date === now || (t.deadline === now && t.status === "menunggu")))
+  const tugasHari = (d?.tasks ?? []).filter(t => t.status !== "batal" && t.status !== "dijadwalkan_ulang" && (t.date === now || (t.deadline === now && t.status === "menunggu")))
     .sort((a, b) => (a.start_time ?? "99").localeCompare(b.start_time ?? "99"));
   const selesai = (d?.tasks ?? []).filter(t => t.status === "selesai" && t.date <= now);
   const ringkasan: [number, string][] = [
@@ -107,7 +107,7 @@ export default function Beranda() {
   const mulai = tambah(awal, -urut(awal));
   const jumlahHari = new Date(Date.UTC(Number(bulan.slice(0, 4)), Number(bulan.slice(5)), 0)).getUTCDate();
   const sel = Array.from({ length: Math.ceil((urut(awal) + jumlahHari) / 7) * 7 }, (_, i) => tambah(mulai, i));
-  const agendaPilih = tugas.filter(t => t.date === pilih && t.status !== "batal");
+  const agendaPilih = tugas.filter(t => t.date === pilih && t.status !== "batal" && t.status !== "dijadwalkan_ulang");
   const adaPengingat = d?.reminders.some(r => r.date && (r.repeat === "harian" ? r.date <= now : r.repeat === "mingguan" ? r.date <= now && urut(r.date) === urut(now) : r.date === now));
 
   return (
@@ -192,7 +192,7 @@ export default function Beranda() {
             {sel.map(t => t.startsWith(bulan)
               ? <button key={t} aria-label={format(t, { day: "numeric", month: "long" })} aria-pressed={t === pilih} onClick={() => setPilih(t)} className="flex min-h-10 flex-col items-center justify-center">
                   <span className={`grid h-8 w-8 place-items-center rounded-full ${t === now ? "bg-green-700 font-bold text-white" : t === pilih ? "bg-green-100 font-bold" : ""}`}>{Number(t.slice(8))}</span>
-                  <span className={`h-1 w-1 rounded-full ${tugas.some(x => x.date === t && x.status !== "batal") ? "bg-sky-500" : ""}`} />
+                  <span className={`h-1 w-1 rounded-full ${tugas.some(x => x.date === t && x.status !== "batal" && x.status !== "dijadwalkan_ulang") ? "bg-sky-500" : ""}`} />
                 </button>
               : <span key={t} className="grid min-h-10 place-items-center text-slate-400">{Number(t.slice(8))}</span>)}
           </div>

@@ -39,3 +39,6 @@ Jalankan `supabase/005_refleksi.sql` setelah skrip 001 sampai 004.
 
 ## Tahap Kesehatan Pribadi
 Jalankan `supabase/006_siklus.sql` sekali di SQL Editor, sesudah skrip 001 sampai 005.
+
+## Agenda Harian
+Jalankan `supabase/007_agenda.sql` di SQL Editor sebelum deploy versi ini. Skrip hanya menambah kolom, tabel kategori, fungsi jadwal ulang, dan bucket privat `lampiran`.

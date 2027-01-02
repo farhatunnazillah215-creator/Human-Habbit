@@ -2,7 +2,8 @@
 -- Tempel di Supabase > SQL Editor > Run. Baris "PERIKSA" muncul paling atas.
 with perlu(tabel, kolom) as (values
   ('profiles', 'user_id,full_name,avatar_url'),
-  ('tasks', 'id,user_id,title,description,date,start_time,end_time,deadline,priority,category,status'),
+  ('tasks', 'id,user_id,title,description,date,start_time,end_time,deadline,priority,category,status,remind_minutes,subtasks,estimate_minutes,actual_minutes,reflection,attachments,series_id,rescheduled_from'),
+  ('task_categories', 'id,user_id,name,color'),
   ('goals', 'id,user_id,title,description,category,period,start_date,target_date,progress,status,notes,evaluation,created_at,updated_at'),
   ('habits', 'id,user_id,name,description,category,icon,color,days,start_date,target_date,archived,created_at'),
   ('habit_logs', 'id,user_id,habit_id,date'),
@@ -36,7 +37,11 @@ hasil(pemeriksaan, lolos) as (
       where i.indrelid = to_regclass('public.' || u.tabel) and i.indisunique
         and (select string_agg(a.attname::text, ',' order by a.attname::text) from pg_attribute a
              where a.attrelid = i.indrelid and a.attnum = any(i.indkey)) = u.kolom)
-  from (values ('habit_logs', 'date,habit_id'), ('user_settings', 'user_id'), ('reflections', 'date,period,user_id'), ('cycle_settings', 'user_id'), ('period_logs', 'start_date,user_id')) u(tabel, kolom)
+  from (values ('habit_logs', 'date,habit_id'), ('user_settings', 'user_id'), ('reflections', 'date,period,user_id'), ('cycle_settings', 'user_id'), ('period_logs', 'start_date,user_id'), ('task_categories', 'name,user_id')) u(tabel, kolom)
+  union all
+  select 'Fungsi jadwal ulang ada', to_regprocedure('public.jadwalkan_ulang(uuid,date,time without time zone,time without time zone)') is not null
+  union all
+  select 'Aturan akses lampiran', exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'lampiran_milik_sendiri')
   union all
   select 'Profil dibuat otomatis saat daftar',
     exists (select 1 from pg_trigger where tgname = 'setelah_daftar' and tgrelid = to_regclass('auth.users'))

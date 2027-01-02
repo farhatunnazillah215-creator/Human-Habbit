@@ -17,6 +17,18 @@ export default function PemeriksaPengingat() {
         setMuncul(m => [...m, r.text]); pop();
         try { if (window.Notification?.permission === "granted") new Notification("Human Habbit", { body: r.text }); } catch { /* tetap tampil di aplikasi */ }
       }
+      // Pengingat agenda hari ini yang belum ditandai.
+      const agenda = await supabase!.from("tasks").select("id,title,start_time,remind_minutes").eq("date", now).eq("status", "menunggu").not("remind_minutes", "is", null);
+      const menit = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+      for (const a of agenda.data ?? []) {
+        if (!a.start_time || menit(jam) < menit(a.start_time) - a.remind_minutes) continue;
+        const kunci = `hh-ingat-agenda-${a.id}-${now}-${a.start_time}`;
+        if (localStorage.getItem(kunci)) continue;
+        localStorage.setItem(kunci, "1");
+        const teks = `Agenda ${a.start_time.slice(0, 5)}: ${a.title}`;
+        setMuncul(m => [...m, teks]); pop();
+        try { if (window.Notification?.permission === "granted") new Notification("Human Habbit", { body: teks }); } catch { /* tetap tampil di aplikasi */ }
+      }
     }
     void cek();
     const t = setInterval(cek, 30000);

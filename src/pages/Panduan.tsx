@@ -3,7 +3,7 @@ import { menu } from "../menu";
 
 const ISI: Record<string, string> = {
   "/": "Sekilas hari ini: kebiasaan, agenda, kalender, progres bulan, dan evaluasi minggu ini.",
-  "/agenda": "Tekan Tambah tugas. Pilih hari pengulangan kalau tugasnya rutin (paling lama 90 hari).",
+  "/agenda": "Tambah agenda, lalu tandai statusnya di timeline. Refleksi, evaluasi, dan statistik ada di halaman yang sama. Agenda rutin bisa diulang paling lama 90 hari.",
   "/kebiasaan": "Pilih hari yang dipantau, lalu tandai setiap selesai. Kebiasaan yang diarsipkan tetap menyimpan riwayat.",
   "/jurnal": "Tulis cerita dan suasana hati. Cari lewat kata, tag, atau tanggal di kalender. Evaluasi harian dan bulanan ada di halaman ini.",
   "/tujuan": "Buat tujuan, lalu geser progresnya sedikit demi sedikit.",
