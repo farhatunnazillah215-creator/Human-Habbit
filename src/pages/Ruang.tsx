@@ -1,3 +1,4 @@
+import { jatuhTempo } from "../lib/kebiasaan";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Habi from "../components/Habi";
@@ -57,14 +58,14 @@ export default function Ruang() {
     .sort((a, b) => BOBOT[a.priority] - BOBOT[b.priority] || (a.start_time ?? "99").localeCompare(b.start_time ?? "99"));
   const dihitung = tugasHari.filter(t => t.status !== "batal");
   const beres = dihitung.filter(t => t.status === "selesai").length;
-  const habitHari = aktif.filter(h => jadwal(h, now));
+  const habitHari = aktif.filter(h => jatuhTempo(h, now, centang));
   const habitBeres = habitHari.filter(h => sudah(h, now)).length;
 
   function rekap(b: string) {
     const tugas = d!.tasks.filter(t => t.date.startsWith(b) && t.date <= now && t.status !== "batal");
     const selesai = tugas.filter(t => t.status === "selesai").length;
     let jadwalnya = 0, dilakukan = 0;
-    for (const t of hariBulan(b).filter(t => t <= now)) for (const h of aktif) if (jadwal(h, t)) { jadwalnya++; if (sudah(h, t)) dilakukan++; }
+    for (const t of hariBulan(b).filter(t => t <= now)) for (const h of aktif) if (h.measure_type === "mingguan" ? sudah(h, t) : jadwal(h, t)) { jadwalnya++; if (sudah(h, t)) dilakukan++; }
     return { selesai, tugas: persen(selesai, tugas.length), habit: persen(dilakukan, jadwalnya) };
   }
   const ini = rekap(now.slice(0, 7)), lalu = rekap(geserBulan(now.slice(0, 7), -1));

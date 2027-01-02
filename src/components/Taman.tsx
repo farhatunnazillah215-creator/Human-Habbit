@@ -1,8 +1,8 @@
 import Habi from "./Habi";
 import { hariIni, tambah, urut } from "../lib/waktu";
-import { hitung, jadwal } from "../pages/Kebiasaan";
+import { hitung, jadwal } from "../lib/kebiasaan";
 
-const TAHAP: [number, string, string][] = [[0, "Benih", "🌰"], [1, "First Seed", "🌱"], [7, "Growing Sprout", "🌿"], [30, "Growing Plant", "🪴"], [60, "Blooming", "🌸"], [100, "Flourishing Garden", "🌳"]];
+export const TAHAP: [number, string, string][] = [[0, "Benih", "🌰"], [1, "First Seed", "🌱"], [7, "Growing Sprout", "🌿"], [30, "Growing Plant", "🪴"], [60, "Blooming", "🌸"], [100, "Flourishing Garden", "🌳"]];
 type Log = { habit_id: string; date: string };
 
 export default function Taman({ habits, logs }: { habits: any[]; logs: Log[] }) {

@@ -1,4 +1,7 @@
 import Taman from "../components/Taman";
+import { hitung, jadwal, wawasan } from "../lib/kebiasaan";
+export { hitung, jadwal };
+import RefleksiKebiasaan from "../components/RefleksiKebiasaan";
 import Lembar from "../components/Lembar";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
@@ -11,32 +14,10 @@ const urut = (s: string) => (new Date(s + "T00:00:00Z").getUTCDay() + 6) % 7;
 const kosong = () => ({ name: "", description: "", category: "", icon: "🌱", color: "#657458", days: [0, 1, 2, 3, 4, 5, 6], start_date: hariIni(), target_date: "", measure_type: "cek", target: 1, unit: "" });
 const KATEGORI = ["Spiritual Growth", "Intellectual Growth", "Physical Health", "Emotional Growth", "Social Growth", "Creativity & Skills"];
 const isian = "min-h-12 w-full rounded-lg border border-sage bg-kertas px-3";
-export const jadwal = (h: any, t: string) => h.days.includes(urut(t)) && t >= h.start_date && (!h.target_date || t <= h.target_date);
-
-export function hitung(h: any, selesai: Set<string>, dari: string = h.start_date, sampai: string = hariIni()) {
-  let total = 0, beres = 0, kini = 0, terpanjang = 0;
-  const now = hariIni(), mingguan = h.measure_type === "mingguan";
-  const awal = dari > h.start_date ? dari : h.start_date;
-  const catat = (ok: boolean) => { if (ok) terpanjang = Math.max(terpanjang, ++kini); else kini = 0; };
-  if (mingguan) {
-    // Dinilai per minggu. Minggu berjalan atau terpotong hanya menambah yang sudah dilakukan.
-    for (let m = tambah(awal, -urut(awal)); m <= sampai; m = tambah(m, 7)) {
-      const n = Math.min(h.target, HARI.filter((_, i) => { const t = tambah(m, i); return t >= awal && t <= sampai && selesai.has(t); }).length);
-      const penuh = m >= awal && tambah(m, 6) < now && tambah(m, 6) <= sampai;
-      total += penuh ? h.target : n; beres += n;
-      if (penuh || n >= h.target) catat(n >= h.target);
-    }
-  } else for (let t = awal; t <= sampai; t = tambah(t, 1)) {
-    const ok = selesai.has(t);
-    if (!jadwal(h, t) || (!ok && t === now)) continue;
-    total++; if (ok) beres++; catat(ok);
-  }
-  return { persen: total ? Math.round((beres / total) * 100) : 0, kini, terpanjang, total, beres };
-}
 
 export default function Kebiasaan() {
   const [data, setData] = useState<any[]>([]);
-  const [logs, setLogs] = useState<{ habit_id: string; date: string; value: number | null; done: boolean }[]>([]);
+  const [logs, setLogs] = useState<{ habit_id: string; date: string; value: number | null; done: boolean; created_at: string }[]>([]);
   const [hapus, setHapus] = useState("");
   const [tgl, setTgl] = useState(hariIni);
   const [form, setForm] = useState(kosong);
@@ -51,7 +32,7 @@ export default function Kebiasaan() {
     const h = await supabase!.from("habits").select("*").order("created_at");
     const semua: typeof logs = [];
     for (let i = 0; ; i += 1000) {
-      const { data, error } = await supabase!.from("habit_logs").select("habit_id,date,value,done").order("date").order("id").range(i, i + 999);
+      const { data, error } = await supabase!.from("habit_logs").select("habit_id,date,value,done,created_at").order("date").order("id").range(i, i + 999);
       if (error) return setPesan("Gagal memuat riwayat.");
       semua.push(...data);
       if (data.length < 1000) break;
@@ -106,6 +87,10 @@ export default function Kebiasaan() {
     <div className="space-y-3">
       <h1 className="text-3xl">Kebiasaan</h1>
       <Taman habits={data} logs={logs.filter(l => l.done)} />
+      <details className="kartu"><summary className="min-h-11 cursor-pointer font-bold">Habit Insight</summary>
+        {(() => { const w = wawasan(data, logs.filter(l => l.done)); return w.length ? w.map(x => <p key={x} className="mb-1 text-sm">{x}</p>) : <p className="text-sm">Belum ada pola yang cukup jelas. Sistem masih membutuhkan riwayat aktivitas.</p>; })()}
+      </details>
+      <RefleksiKebiasaan />
       <input type="date" aria-label="Pilih tanggal" className={isian} value={tgl} onChange={e => e.target.value && setTgl(e.target.value)} />
       <button className="min-h-11 underline" onClick={() => setArsip(!arsip)}>{arsip ? "Lihat yang aktif" : "Lihat arsip"}</button>
       <p role="status" className="text-sm font-bold">{pesan}</p>
@@ -128,6 +113,9 @@ export default function Kebiasaan() {
             <div className="grid grid-cols-7 gap-1 text-center text-xs">{HARI.map(x => <span key={x}>{x}</span>)}{minggu.map(sel)}</div>
             <details><summary className="min-h-11 cursor-pointer">Kalender bulan {tgl.slice(0, 7)}</summary>
               <div className="grid grid-cols-7 gap-1">{Array.from({ length: urut(awalBulan) }, (_, i) => <span key={i} />)}{bulan.map(sel)}</div>
+            </details>
+            <details><summary className="min-h-11 cursor-pointer">Riwayat</summary>
+              {logs.filter(l => l.habit_id === h.id).slice(-30).reverse().map(l => <p key={l.date} className="text-sm">{l.date}: {l.done ? "berhasil" : "sebagian"}{l.value !== null && ` (${l.value} ${h.measure_type === "durasi" ? "menit" : h.unit})`}</p>)}
             </details>
             <button className="mr-4 min-h-11 underline" onClick={() => { setEdit(h.id); setPesan(""); setBuka(true); setForm({ name: h.name, description: h.description, category: h.category, icon: h.icon, color: h.color, days: h.days, start_date: h.start_date, target_date: h.target_date ?? "", measure_type: h.measure_type, target: h.target, unit: h.unit }); }}>Ubah</button>
             <button className="min-h-11 underline" onClick={() => arsipkan(h)}>{h.archived ? "Aktifkan lagi" : "Arsipkan"}</button>

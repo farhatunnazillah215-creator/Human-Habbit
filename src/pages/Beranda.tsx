@@ -1,3 +1,5 @@
+import RingkasGarden from "../components/RingkasGarden";
+import { jatuhTempo } from "../lib/kebiasaan";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BarChart3, Bell, CalendarDays, Check, ChevronLeft, ChevronRight, Heart, HeartPulse, BookOpen, Sprout, Star } from "lucide-react";
@@ -64,12 +66,12 @@ export default function Beranda() {
 
   const aktif = (d?.habits ?? []).filter(h => !h.archived).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const centang = new Set((d?.logs ?? []).map(l => l.habit_id + l.date));
-  const hariKebiasaan = aktif.filter(h => jadwal(h, now));
+  const hariKebiasaan = aktif.filter(h => jatuhTempo(h, now, centang));
   const beres = hariKebiasaan.filter(h => centang.has(h.id + now)).length;
   /** [selesai, terjadwal] dari sebuah tanggal sampai hari ini */
   function hitungSejak(awal: string) {
     let ada = 0, jadi = 0;
-    for (let t = awal; t <= now; t = tambah(t, 1)) for (const h of aktif) if (jadwal(h, t)) { ada++; if (centang.has(h.id + t)) jadi++; }
+    for (let t = awal; t <= now; t = tambah(t, 1)) for (const h of aktif) if (h.measure_type === "mingguan" ? centang.has(h.id + t) : jadwal(h, t)) { ada++; if (centang.has(h.id + t)) jadi++; }
     return [jadi, ada];
   }
   const [bulanJadi, bulanAda] = hitungSejak(awalBulan);
@@ -134,6 +136,7 @@ export default function Beranda() {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <div className="contents lg:flex lg:flex-col lg:gap-4">
+        <RingkasGarden />
         <section className={`${kotak} order-1`}>
           <div className="flex items-center justify-between gap-3"><Judul ikon={<Sprout />}>Kebiasaan Hari Ini</Judul>{hariKebiasaan.length > 0 && <span className="font-bold">{beres} / {hariKebiasaan.length}</span>}</div>
           {hariKebiasaan.length > 0 && <progress aria-label="Progres kebiasaan hari ini" className="mt-2 w-full" value={beres} max={hariKebiasaan.length} />}
