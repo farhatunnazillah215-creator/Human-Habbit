@@ -10,7 +10,9 @@ with perlu(tabel, kolom) as (values
   ('journal_entries', 'id,user_id,date,type,title,content,mood,tags,achievements,lessons,improvements'),
   ('reminders', 'id,user_id,text,date,time,repeat,pinned,updated_at'),
   ('user_settings', 'id,user_id,quran_target,khatam_start'),
-  ('reflections', 'id,user_id,period,date,answers')
+  ('reflections', 'id,user_id,period,date,answers'),
+  ('cycle_settings', 'user_id,active'),
+  ('period_logs', 'id,user_id,start_date,end_date,notes')
 ),
 hasil(pemeriksaan, lolos) as (
   select 'Kolom lengkap: ' || p.tabel,
@@ -34,7 +36,7 @@ hasil(pemeriksaan, lolos) as (
       where i.indrelid = to_regclass('public.' || u.tabel) and i.indisunique
         and (select string_agg(a.attname::text, ',' order by a.attname::text) from pg_attribute a
              where a.attrelid = i.indrelid and a.attnum = any(i.indkey)) = u.kolom)
-  from (values ('habit_logs', 'date,habit_id'), ('user_settings', 'user_id'), ('reflections', 'date,period,user_id')) u(tabel, kolom)
+  from (values ('habit_logs', 'date,habit_id'), ('user_settings', 'user_id'), ('reflections', 'date,period,user_id'), ('cycle_settings', 'user_id'), ('period_logs', 'start_date,user_id')) u(tabel, kolom)
   union all
   select 'Profil dibuat otomatis saat daftar',
     exists (select 1 from pg_trigger where tgname = 'setelah_daftar' and tgrelid = to_regclass('auth.users'))

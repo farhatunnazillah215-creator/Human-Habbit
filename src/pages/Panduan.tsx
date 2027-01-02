@@ -9,6 +9,7 @@ const ISI: Record<string, string> = {
   "/tujuan": "Buat tujuan, lalu geser progresnya sedikit demi sedikit.",
   "/quran": "Catat surah, ayat, dan halaman yang dibaca. Atur target harian untuk melihat progres khatam.",
   "/pengingat": "Pesan untuk dirimu. Pengingat berjam hanya muncul selama aplikasi terbuka.",
+  "/kesehatan": "Fitur kesehatan opsional. Aktifkan kalau perlu; bisa dinonaktifkan dan riwayatnya dihapus kapan saja.",
   "/profil": "Atur suara dan keluar dari akun.",
 };
 

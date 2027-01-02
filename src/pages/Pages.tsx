@@ -5,9 +5,10 @@ import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import AturSuara from "../components/AturSuara";
 
-export const Pintasan = () => (
+/** Halaman privat hanya dipintas dari Profil, tidak dari Ruang Diri. */
+export const Pintasan = ({ privat = false }: { privat?: boolean }) => (
   <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-    {menu.filter(m => !m.utama).map(({ path, pendek, Icon }) => (
+    {menu.filter(m => !m.utama && (privat || !m.privat)).map(({ path, pendek, Icon }) => (
       <Link key={path} to={path} className="kartu flex flex-col items-center gap-2"><Icon />{pendek}</Link>
     ))}
   </div>
@@ -31,7 +32,7 @@ export function Profil() {
         <button className="tombol" onClick={() => { Object.keys(localStorage).filter(k => k.startsWith("hh-draf-")).forEach(k => localStorage.removeItem(k)); void supabase?.auth.signOut({ scope: "local" }); }}>Keluar</button>
       </div>
       <AturSuara />
-      <Pintasan />
+      <Pintasan privat />
     </>
   );
 }

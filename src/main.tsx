@@ -14,6 +14,7 @@ import Quran from "./pages/Quran";
 import Jurnal from "./pages/Jurnal";
 import Pengingat from "./pages/Pengingat";
 import Panduan from "./pages/Panduan";
+import Kesehatan from "./pages/Kesehatan";
 import "./index.css";
 function App() {
   const { session, loading } = useAuth();
@@ -25,13 +26,14 @@ function App() {
         <Route path="/" element={<Ruang />} />
         <Route path="/profil" element={<Profil />} />
         <Route path="/panduan" element={<Panduan />} />
+        <Route path="/kesehatan" element={<Kesehatan />} />
         <Route path="/quran" element={<Quran />} />
         <Route path="/jurnal" element={<Jurnal />} />
         <Route path="/pengingat" element={<Pengingat />} />
         <Route path="/tujuan" element={<Tujuan />} />
         <Route path="/kebiasaan" element={<Kebiasaan />} />
         <Route path="/agenda" element={<><h1 className="text-3xl">Agenda Harian</h1><Agenda /></>} />
-        {menu.filter(m => m.path !== "/" && m.path !== "/profil" && !["/agenda", "/tujuan", "/kebiasaan", "/quran", "/jurnal", "/pengingat", "/panduan"].includes(m.path)).map(m => <Route key={m.path} path={m.path} element={<Segera judul={m.label} />} />)}
+        {menu.filter(m => m.path !== "/" && m.path !== "/profil" && !["/agenda", "/tujuan", "/kebiasaan", "/quran", "/jurnal", "/pengingat", "/panduan", "/kesehatan"].includes(m.path)).map(m => <Route key={m.path} path={m.path} element={<Segera judul={m.label} />} />)}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

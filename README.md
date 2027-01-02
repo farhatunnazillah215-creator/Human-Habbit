@@ -36,3 +36,6 @@
 
 ## Tahap Ruang Diri
 Jalankan `supabase/005_refleksi.sql` setelah skrip 001 sampai 004.
+
+## Tahap Kesehatan Pribadi
+Jalankan `supabase/006_siklus.sql` sekali di SQL Editor, sesudah skrip 001 sampai 005.
