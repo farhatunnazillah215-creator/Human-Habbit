@@ -1,6 +1,7 @@
-import { Home, CalendarDays, Sprout, BookHeart, User, Target, BookOpen, Bell, Compass, HeartPulse } from "lucide-react";
+import { Home, CalendarDays, Sprout, BookHeart, Target, BookOpen, Bell, Compass, HeartPulse, Settings } from "lucide-react";
 export const menu = [
-  { path: "/", label: "Ruang Diri", pendek: "Ruang Diri", Icon: Home, utama: true },
+  { path: "/", label: "Beranda", pendek: "Beranda", Icon: Home, utama: true },
+  { path: "/ruang", label: "Ruang Diri", pendek: "Ruang Diri", Icon: Sprout, utama: false },
   { path: "/agenda", label: "Agenda Harian", pendek: "Agenda", Icon: CalendarDays, utama: true },
   { path: "/kebiasaan", label: "Kebiasaan", pendek: "Kebiasaan", Icon: Sprout, utama: true },
   { path: "/jurnal", label: "Jurnalku", pendek: "Jurnal", Icon: BookHeart, utama: true },
@@ -9,5 +10,5 @@ export const menu = [
   { path: "/pengingat", label: "Pengingat Diri", pendek: "Pengingat", Icon: Bell, utama: false },
   { path: "/kesehatan", label: "Kesehatan Pribadi", pendek: "Kesehatan", Icon: HeartPulse, utama: false, privat: true },
   { path: "/panduan", label: "Panduan", pendek: "Panduan", Icon: Compass, utama: false },
-  { path: "/profil", label: "Profil & Pengaturan", pendek: "Profil", Icon: User, utama: true },
+  { path: "/profil", label: "Pengaturan", pendek: "Profil", Icon: Settings, utama: true },
 ];
