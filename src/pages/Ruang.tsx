@@ -51,7 +51,7 @@ export default function Ruang() {
     : <div className="kartu flex items-center gap-3"><Habi /><p>Membuka jurnalmu…</p></div>;
 
   const aktif = d.habits.filter(h => !h.archived);
-  const centang = new Set(d.habit_logs.map(l => l.habit_id + l.date));
+  const centang = new Set(d.habit_logs.filter(l => l.done !== false).map(l => l.habit_id + l.date));
   const sudah = (h: any, t: string) => centang.has(h.id + t);
   const tugasHari = d.tasks.filter(t => t.date === now || (t.deadline === now && (t.status === "menunggu" || t.status === "berlangsung")))
     .sort((a, b) => BOBOT[a.priority] - BOBOT[b.priority] || (a.start_time ?? "99").localeCompare(b.start_time ?? "99"));
@@ -82,7 +82,7 @@ export default function Ruang() {
   }
   async function siram(h: any) {
     const q = supabase!.from("habit_logs");
-    const { error } = sudah(h, now) ? await q.delete().eq("habit_id", h.id).eq("date", now) : await q.upsert({ habit_id: h.id, date: now }, { onConflict: "habit_id,date", ignoreDuplicates: true });
+    const { error } = sudah(h, now) ? await q.delete().eq("habit_id", h.id).eq("date", now) : await q.upsert({ habit_id: h.id, date: now, done: true }, { onConflict: "habit_id,date" });
     if (error) return setGalat("Gagal menyimpan kebiasaan.");
     pop(); void muat(["habit_logs"]);
   }
@@ -148,7 +148,7 @@ export default function Ruang() {
         {!aktif.length && <p className="kartu mt-3">Belum ada benih. Tanam kebiasaan pertamamu.</p>}
         <div className="mt-2 grid gap-2 grid-cols-2">
           {aktif.map(h => {
-            const s = hitung(h, new Set(d.habit_logs.filter(l => l.habit_id === h.id).map(l => l.date)));
+            const s = hitung(h, new Set(d.habit_logs.filter(l => l.habit_id === h.id && l.done !== false).map(l => l.date)));
             return (
               <article key={h.id} className="kartu text-center !p-3">
                 <p className="text-2xl" aria-hidden>{tanaman(s.kini)}</p>

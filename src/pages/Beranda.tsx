@@ -44,7 +44,7 @@ export default function Beranda() {
     try {
       const [habits, logs, reminders, tasks, goals, quran, jurnal] = await Promise.all([
         semua(() => supabase!.from("habits").select("*")),
-        semua(() => supabase!.from("habit_logs").select("habit_id,date").gte("date", sejak)),
+        semua(() => supabase!.from("habit_logs").select("habit_id,date").eq("done", true).gte("date", sejak)),
         semua(() => supabase!.from("reminders").select("*")),
         semua(() => supabase!.from("tasks").select("id,title,date,deadline,status,start_time").or(`date.gte.${sejak},deadline.eq.${now}`)),
         semua(() => supabase!.from("goals").select("status,updated_at")),
@@ -79,7 +79,7 @@ export default function Beranda() {
   async function tandai(id: string) {
     setSibuk(id);
     const q = supabase!.from("habit_logs");
-    const { error } = centang.has(id + now) ? await q.delete().eq("habit_id", id).eq("date", now) : await q.upsert({ habit_id: id, date: now }, { onConflict: "habit_id,date", ignoreDuplicates: true });
+    const { error } = centang.has(id + now) ? await q.delete().eq("habit_id", id).eq("date", now) : await q.upsert({ habit_id: id, date: now, done: true }, { onConflict: "habit_id,date" });
     if (error) setGalat("Gagal menyimpan kebiasaan."); else { pop(); await muat(); }
     setSibuk("");
   }
