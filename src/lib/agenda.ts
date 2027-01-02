@@ -45,6 +45,7 @@ export function evaluasi(list: Agenda[], tanggal: string, hariIni: string): { ka
   const kalimat: string[] = [];
   const dinilai = r.selesai + r.sebagian + r.tidak;
   if (!dinilai) kalimat.push("Belum ada aktivitas yang ditandai pencapaiannya.");
+  else if (dinilai < 2) kalimat.push("Baru satu aktivitas yang ditandai, jadi belum cukup untuk disimpulkan.");
   else kalimat.push(r.persen! >= 70 ? "Kamu menyelesaikan sebagian besar aktivitas yang direncanakan." : r.persen! >= 40 ? "Sekitar separuh rencanamu sudah berjalan." : r.persen! > 0 ? "Beberapa aktivitas sudah berjalan." : "Aktivitas yang ditandai belum terlaksana, dan itu tidak apa-apa.");
   const [teratas, kedua] = kategoriTeratas(list);
   if (teratas && teratas[1] >= 2 && teratas[1] > (kedua?.[1] ?? 0)) kalimat.push(`Kategori ${teratas[0]} paling banyak kamu kerjakan.`);
@@ -52,7 +53,11 @@ export function evaluasi(list: Agenda[], tanggal: string, hariIni: string): { ka
   if (r.tidak) kalimat.push(`${r.tidak} agenda tidak tercapai.`);
   if (r.ulang) kalimat.push(`${r.ulang} agenda dijadwalkan ulang.`);
   const penting = list.find(a => a.priority === "tinggi" && (a.status === "tidak" || a.status === "sebagian"));
-  const saran = r.menunggu ? "Tandai status agenda yang tersisa supaya evaluasinya lebih tepat."
+  const ukur = list.filter(a => a.estimate_minutes && a.actual_minutes !== null);
+  const molor = ukur.length >= 2 && ukur.reduce((n, a) => n + a.actual_minutes!, 0) > ukur.reduce((n, a) => n + a.estimate_minutes!, 0) * 1.25;
+  const saran = molor ? "Realisasi waktumu lebih panjang dari perkiraan. Besok, coba beri waktu yang lebih longgar."
+    : dinilai < 2 ? "Tandai beberapa agenda dulu supaya sarannya sesuai dengan harimu."
+    : r.menunggu ? "Tandai status agenda yang tersisa supaya evaluasinya lebih tepat."
     : penting ? `Besok, coba dahulukan “${penting.title}” saat energimu masih penuh.`
     : r.tidak ? "Besok, coba rencanakan lebih sedikit dulu, atau beri jeda antaragenda."
     : "Pertahankan ritmemu, dan jangan lupa beri waktu istirahat.";
@@ -68,4 +73,21 @@ export function hariPeriode(tgl: string, mode: Periode): string[] {
 }
 export function periodeSebelum(tgl: string, mode: Periode): string[] {
   return hariPeriode(tambah(hariPeriode(tgl, mode)[0], -1), mode);
+}
+
+export function tinjauMinggu(data: Agenda[], senin: string, hariIni: string) {
+  const minggu = (awal: string) => data.filter(a => a.date >= awal && a.date <= tambah(awal, 6));
+  const ini = minggu(senin), berjalan = ini.filter(a => a.date <= hariIni);
+  const r = ringkas(berjalan), lalu = ringkas(minggu(tambah(senin, -7)));
+  const perHari = terbanyak(berjalan.filter(a => a.status === "selesai").map(a => a.date));
+  // Tertunda: tidak tercapai, dijadwalkan ulang, atau harinya lewat tanpa ditandai. Disebut jika minimal dua kali.
+  const tertunda = terbanyak(berjalan.filter(a => a.status === "tidak" || a.status === "dijadwalkan_ulang" || (a.date < hariIni && (a.status === "menunggu" || a.status === "berlangsung"))).map(a => a.title.trim()));
+  const kategori = terbanyak(ini.filter(a => a.status !== "batal" && a.status !== "dijadwalkan_ulang").map(a => a.category || "Lainnya"));
+  return {
+    total: ringkas(ini).total, persen: r.persen,
+    produktif: perHari.filter(x => x[1] === perHari[0][1]).map(x => x[0]),
+    kategori: kategori.filter(x => x[1] === kategori[0][1]).map(x => x[0]).join(", ") || null,
+    tertunda: tertunda.filter(x => x[1] >= 2).slice(0, 3).map(x => `${x[0]} (${x[1]}×)`),
+    selisih: r.dasar >= 3 && lalu.dasar >= 3 ? r.persen! - lalu.persen! : null,
+  };
 }

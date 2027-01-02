@@ -10,6 +10,7 @@ import Dialog from "../components/agenda/Dialog";
 import FormAgenda, { warnaKategori } from "../components/agenda/FormAgenda";
 import RefleksiHarian from "../components/agenda/RefleksiHarian";
 import TambahCepat from "../components/agenda/TambahCepat";
+import ReviewMingguan from "../components/agenda/ReviewMingguan";
 import Statistik from "../components/agenda/Statistik";
 
 const format = (t: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("id-ID", { ...o, timeZone: "UTC" }).format(new Date(t + "T00:00:00Z"));
@@ -278,6 +279,11 @@ export default function AgendaHarian() {
           </details>
         </div>
       </div>
+
+      <details className={`${kartu} !bg-emerald-50/40`}>
+        <summary className="min-h-11 cursor-pointer font-judul text-xl">Weekly Review</summary>
+        {data && <div className="mt-2"><ReviewMingguan key={hariPeriode(tgl, "mingguan")[0]} data={data} senin={hariPeriode(tgl, "mingguan")[0]} userId={userId} hariIni={now} /></div>}
+      </details>
 
       <details className={kartu}>
         <summary className="min-h-11 cursor-pointer font-judul text-xl">Statistik dan riwayat</summary>
